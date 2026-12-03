@@ -15,7 +15,7 @@
   var PHONE = '0475 521 500', TEL = 'tel:0475521500', SMS = 'sms:0475521500', MAIL = 'info@vivaplumbing.com';
 
   var CSS = "@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap');" +
-  "viva-home{display:block;width:100%;font-family:Inter,system-ui,-apple-system,sans-serif;color:#0E1E28;-webkit-font-smoothing:antialiased;line-height:1.5}" +
+  "viva-home{display:block;width:100%;background:#fff;text-align:left;font-family:Inter,system-ui,-apple-system,sans-serif;color:#0E1E28;-webkit-font-smoothing:antialiased;line-height:1.5}" +
   "viva-home *{box-sizing:border-box}" +
   "viva-home h1,viva-home h2,viva-home h3{font-family:'Space Grotesk',Inter,sans-serif;margin:0;letter-spacing:-.02em;line-height:1.08;color:inherit}" +
   "viva-home p{margin:0}viva-home a{color:inherit}" +
