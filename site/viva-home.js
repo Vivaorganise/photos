@@ -233,10 +233,23 @@
       if (!document.getElementById('vv-style')) { var st = document.createElement('style'); st.id = 'vv-style'; st.textContent = CSS; document.head.appendChild(st); }
       this.innerHTML = html();
       var self = this;
+      // On the live Wix site the element sits in a fixed-height wrapper; size the wrapper to our content.
+      var fit = function () {
+        var p = self.parentElement, f = self.firstElementChild, l = self.lastElementChild;
+        if (!p || !f || !l || !/^comp-/.test(p.id || '')) return;
+        var h = Math.ceil(l.getBoundingClientRect().bottom - f.getBoundingClientRect().top);
+        if (h > 200 && Math.abs((parseFloat(p.style.height) || 0) - h) > 2) p.style.setProperty('height', h + 'px', 'important');
+      };
+      self._fit = fit;
+      if (window.ResizeObserver) { var ro = new ResizeObserver(fit); Array.prototype.forEach.call(self.children, function (c) { ro.observe(c); }); }
+      window.addEventListener('resize', fit);
+      window.addEventListener('load', fit);
+      setTimeout(fit, 0); setTimeout(fit, 800); setTimeout(fit, 2500);
       this.addEventListener('click', function (e) {
         var b = e.target.closest('.vv-chip'); if (b) {
           self.querySelectorAll('.vv-chip').forEach(function (c) { c.setAttribute('aria-pressed', String(c === b)); });
           var ans = self.querySelector('.vv-answer'); ans.innerHTML = answer(b.getAttribute('data-k'));
+          self._fit && self._fit();
           if (window.innerWidth < 900) ans.scrollIntoView({ behavior: 'smooth', block: 'start' });
           return;
         }
