@@ -237,6 +237,7 @@
       var fit = function () {
         var p = self.parentElement, f = self.firstElementChild, l = self.lastElementChild;
         if (!p || !f || !l || !/^comp-/.test(p.id || '')) return;
+        self.style.setProperty('min-height', '0', 'important'); self.style.setProperty('height', 'auto', 'important');
         var h = Math.ceil(l.getBoundingClientRect().bottom - f.getBoundingClientRect().top);
         if (h > 200 && Math.abs((parseFloat(p.style.height) || 0) - h) > 2) p.style.setProperty('height', h + 'px', 'important');
       };
