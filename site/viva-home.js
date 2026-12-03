@@ -97,7 +97,7 @@
   ".vv-bar{display:none}" +
   "@media(max-width:900px){.vv-hero .vv-wrap,.vv-pick .vv-wrap,.vv-two{grid-template-columns:1fr}.vv-collage{height:380px}.vv-grid,.vv-jobs{grid-template-columns:1fr 1fr}.vv-steps{grid-template-columns:1fr 1fr}.vv-strip .vv-wrap{grid-template-columns:1fr 1fr}.vv-faq{grid-template-columns:1fr}}" +
   "@media(max-width:600px){.vv-sec{padding:56px 0}.vv-grid,.vv-jobs,.vv-steps{grid-template-columns:1fr}.vv-collage{height:300px}.vv-btn{width:100%}" +
-  ".vv-bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:9999;gap:8px;padding:10px;background:rgba(255,255,255,.97);box-shadow:0 -4px 18px rgba(14,30,40,.15)}.vv-bar a{flex:1}viva-home{padding-bottom:72px}}";
+  ".vv-bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:9999;gap:8px;padding:10px;background:rgba(255,255,255,.97);box-shadow:0 -4px 18px rgba(14,30,40,.15)}.vv-bar a{flex:1}}";
 
   var tick = '<i class="vv-tick" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#45C6E5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></i>';
   function ico(path) { return '<span class="vv-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0B6E91" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + path + '</svg></span>'; }
@@ -224,9 +224,7 @@
       '<div class="vv-game"><p class="vv-eyebrow" style="color:#45C6E5">Property manager’s break</p><h3 style="font-size:30px">Play Boperty Manager</h3><p>Bop angry tenants, keep the RTA out of reception and survive the exit inspection. Made for PMs, with a Viva flavour.</p><a class="vv-btn vv-blue" href="/boperty" style="align-self:flex-start">Play now</a></div>' +
     '</div></section>' +
 
-    '<section class="vv-final"><div class="vv-wrap"><div><h2>Got a plumbing problem? Let’s sort it.</h2><p style="margin-top:8px;font-weight:600">Monday to Friday, 7am to 5pm · Greater Brisbane</p></div><div class="vv-ctas"><a class="vv-btn vv-dark" href="' + TEL + '">' + phoneIco + 'Call ' + PHONE + '</a><a class="vv-btn vv-light" href="mailto:' + MAIL + '">Email ' + MAIL + '</a></div></div></section>' +
-
-    '<nav class="vv-bar" aria-label="Quick contact"><a class="vv-btn vv-dark" href="' + TEL + '">' + phoneIco + 'Call</a><a class="vv-btn vv-blue" href="#vv-help">Book a job</a></nav>';
+    '<section class="vv-final"><div class="vv-wrap"><div><h2>Got a plumbing problem? Let’s sort it.</h2><p style="margin-top:8px;font-weight:600">Monday to Friday, 7am to 5pm · Greater Brisbane</p></div><div class="vv-ctas"><a class="vv-btn vv-dark" href="' + TEL + '">' + phoneIco + 'Call ' + PHONE + '</a><a class="vv-btn vv-light" href="mailto:' + MAIL + '">Email ' + MAIL + '</a></div></div></section>';
   }
 
   class VivaHome extends HTMLElement {
