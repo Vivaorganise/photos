@@ -30,9 +30,21 @@
   ".vv-dark{background:#0E1E28;color:#fff!important}.vv-light{background:#fff;color:#0E1E28!important}.vv-ghost{background:transparent;color:#0E1E28!important;box-shadow:inset 0 0 0 2px #0E1E28}" +
   ".vv-blue{background:#45C6E5;color:#0E1E28!important}" +
   /* hero */
-  ".vv-hero{background:#45C6E5;position:relative;overflow:hidden}" +
-  ".vv-hero:before{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.22) 1.5px,transparent 1.5px);background-size:22px 22px;pointer-events:none}" +
-  ".vv-hero .vv-wrap{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;padding-top:64px;padding-bottom:72px}" +
+  ".vv-hero{background:#1DB9E4 url(https://photos.vivaplumbing.com/site/vivapiping.jpg) repeat;background-size:520px auto;position:relative;overflow:hidden}" +
+  ".vv-hero:before{content:'';position:absolute;inset:0;background:linear-gradient(100deg,rgba(29,185,228,.55) 0%,rgba(29,185,228,.15) 60%,rgba(29,185,228,0) 100%);pointer-events:none}" +
+  /* Audrey's sticker */
+  ".vv-rwrap{position:relative;justify-self:end;width:100%;max-width:470px}.vv-sticker{position:absolute;left:-104px;top:-96px;width:176px;height:176px;border-radius:50%;background:#FFD23F;color:#0E1E28;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;transform:rotate(9deg);box-shadow:0 10px 26px rgba(14,30,40,.28);border:4px dashed #0E1E28;z-index:2}" +
+  ".vv-sticker b{font-family:'Space Grotesk',Inter,sans-serif;font-size:13px;letter-spacing:.08em}.vv-sticker strong{font-family:'Space Grotesk',Inter,sans-serif;font-size:17px;line-height:1.05;margin:4px 0}.vv-sticker small{font-size:10.5px;line-height:1.2;font-weight:600}" +
+  ".vv-herotext{position:relative}" +
+  /* the job report card (the thing that makes us different) */
+  ".vv-report{background:#fff;border-radius:24px;box-shadow:0 24px 60px rgba(14,30,40,.30);overflow:hidden;width:100%}" +
+  ".vv-report .vv-rhead{background:#0E1E28;color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700}" +
+  ".vv-report .vv-rhead span{color:#45C6E5;letter-spacing:.1em;text-transform:uppercase}" +
+  ".vv-rphotos{display:grid;grid-template-columns:1.4fr 1fr;gap:6px;padding:6px;height:220px}.vv-rphotos img{width:100%;height:100%;object-fit:cover;border-radius:14px;display:block}" +
+  ".vv-rbody{padding:16px 20px 20px;display:grid;gap:10px;font-size:14.5px}" +
+  ".vv-rbody p{display:grid;grid-template-columns:96px 1fr;gap:10px}.vv-rbody p b{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:#0B6E91;padding-top:2px}" +
+  ".vv-rnote{font-size:12px;color:#5B6E79;padding:0 20px 16px}" +
+  ".vv-hero .vv-wrap{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;padding-top:76px;padding-bottom:80px}" +
   ".vv-hero h1{font-size:clamp(38px,5vw,62px)}" +
   ".vv-hero h1 em{font-style:normal;background:#fff;padding:0 .18em;border-radius:.18em;box-decoration-break:clone;-webkit-box-decoration-break:clone}" +
   ".vv-hero .vv-lead{color:#0E1E28;font-size:19px;margin:22px 0 28px}" +
@@ -95,7 +107,7 @@
   ".vv-urgent{background:#0E1E28;color:#fff;font-size:14px}.vv-urgent .vv-wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;padding-top:10px;padding-bottom:10px}.vv-urgent a{display:inline-flex;align-items:center;gap:8px;font-weight:800;color:#45C6E5!important;text-decoration:none!important;white-space:nowrap}.vv-doors{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:28px}.vv-door{display:flex;flex-direction:column;gap:8px;padding:26px;border-radius:20px;background:#fff;border:2px solid #DCEBF0;text-decoration:none!important;transition:border-color .15s,transform .15s}.vv-door:hover{border-color:#45C6E5;transform:translateY(-3px)}.vv-door h3{font-size:22px}.vv-door p{color:#3D5260;font-size:15px;flex:1}.vv-door b{color:#0B6E91}.vv-map{width:100%;height:auto;margin-top:18px;background:#fff;border-radius:16px}@media(max-width:900px){.vv-doors{grid-template-columns:1fr}}" +
   /* sticky mobile bar */
   ".vv-bar{display:none}" +
-  "@media(max-width:900px){.vv-hero .vv-wrap,.vv-pick .vv-wrap,.vv-two{grid-template-columns:1fr}.vv-collage{height:380px}.vv-grid,.vv-jobs{grid-template-columns:1fr 1fr}.vv-steps{grid-template-columns:1fr 1fr}.vv-strip .vv-wrap{grid-template-columns:1fr 1fr}.vv-faq{grid-template-columns:1fr}}" +
+  "@media(max-width:900px){.vv-sticker{left:auto;right:-8px;top:-62px;width:150px;height:150px;padding:12px}.vv-sticker strong{font-size:14px}.vv-sticker b{font-size:11px}.vv-sticker small{font-size:9px}.vv-rwrap{justify-self:stretch;max-width:none;margin-top:52px}.vv-hero .vv-wrap,.vv-pick .vv-wrap,.vv-two{grid-template-columns:1fr}.vv-collage{height:380px}.vv-grid,.vv-jobs{grid-template-columns:1fr 1fr}.vv-steps{grid-template-columns:1fr 1fr}.vv-strip .vv-wrap{grid-template-columns:1fr 1fr}.vv-faq{grid-template-columns:1fr}}" +
   "@media(max-width:600px){.vv-sec{padding:56px 0}.vv-grid,.vv-jobs,.vv-steps{grid-template-columns:1fr}.vv-collage{height:300px}.vv-btn{width:100%}" +
   ".vv-bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:9999;gap:8px;padding:10px;background:rgba(255,255,255,.97);box-shadow:0 -4px 18px rgba(14,30,40,.15)}.vv-bar a{flex:1}}";
 
@@ -139,7 +151,7 @@
     ['Do you work with property managers?', 'Yes, it’s most of what we do. Email work orders to ' + MAIL + '. We arrange access with the tenant, stick to the owner’s approved scope and send a quote first for anything outside it.'],
     ['Will I see what you actually did?', 'Yes. Every job is photographed and comes with a plain-English write-up of what we found, what we fixed and anything we recommend.'],
     ['Can you collect keys from the agency?', 'Yes. We pick up and return keys, and record which tenant agreed to entry.'],
-    ['Do you give free quotes?', 'Yes, we’re happy to give a complimentary quote and answer questions before any work starts.'],
+    ['Do you give free quotes?', 'Yes, when we can price the job from photos. Send us photos and a short description and we\u2019ll quote it free, with no visit needed. Some jobs can\u2019t be priced from photos, like a hidden leak or a fault we need to find first. Those need a paid visit, and we\u2019ll tell you before we book it.'],
     ['When are you open?', 'Monday to Friday, 7am to 5pm. Call ' + PHONE + ' or email ' + MAIL + ' and we’ll get back to you.'],
     ['Which areas do you cover?', 'Greater Brisbane, with lots of work across the western suburbs. Ask us if you’re not sure.'],
     ['What brands do you use?', 'Quality brands like Rheem, Thermann, Dorf and Caroma: materials we’d use in our own homes. If a cheaper part won’t last, we’ll tell you.']
@@ -160,18 +172,21 @@
   function html() {
     return '' +
     '<div class="vv-urgent"><div class="vv-wrap"><span><b>Water that won\u2019t stop, or a gas smell?</b> Turn it off at the meter if you can, then call us now.</span><a href="' + TEL + '">' + phoneIco + PHONE + '</a></div></div>' +
-    '<section class="vv-hero"><div class="vv-wrap"><div>' +
+    '<section class="vv-hero"><div class="vv-wrap"><div class="vv-herotext">' +
       '<p class="vv-eyebrow" style="color:#0E1E28">Brisbane plumbers · Homes and rental properties</p>' +
       '<h1 style="margin-top:14px">Plumbing fixed properly. <em>Photos to prove it.</em></h1>' +
       '<p class="vv-lead">Leaks, blocked drains, hot water and gas for homeowners, landlords and property managers. Every job comes back with photos and a plain-English write-up.</p>' +
       '<div class="vv-ctas"><a class="vv-btn vv-dark" href="' + TEL + '">' + phoneIco + 'Call ' + PHONE + '</a>' +
       '<a class="vv-btn vv-light" href="#vv-help">Book a job</a>' +
       '<a class="vv-btn vv-ghost" href="#vv-pm">I’m a property manager</a></div>' +
-      '<div class="vv-proof"><span>' + tick + 'Photos on every job</span><span>' + tick + 'Free quotes</span><span>' + tick + 'Owner approves before extra work</span></div>' +
-    '</div><div class="vv-collage">' +
-      '<figure><img src="' + IMG.roots + '" alt="Tree roots pulled from a sewer line in Toowong" loading="eager"><figcaption>Toowong: roots cleared from 20 to 26 m down the line</figcaption></figure>' +
-      '<figure><img src="' + IMG.bucket + '" alt="Roots removed from a shower drain in Anstead" loading="lazy"><figcaption>Anstead shower drain</figcaption></figure>' +
-      '<figure><img src="' + IMG.taps + '" alt="New tap parts ready to fit in Kenmore" loading="lazy"><figcaption>Kenmore: new taps fitted</figcaption></figure>' +
+      '<div class="vv-proof"><span>' + tick + 'Photos on every job</span><span>' + tick + 'Free quotes from photos</span><span>' + tick + 'Owner approves before extra work</span></div>' +
+    '</div><div class="vv-rwrap"><div class="vv-sticker" role="note" aria-label="A joke award: voted the best plumbers in the universe by Audrey, aged 5"><b>IT\u2019S OFFICIAL!</b><strong>Voted the best plumbers in the universe*</strong><small>*by Audrey, aged 5. Entirely unbiased, obviously.</small></div><div class="vv-report" aria-label="An example of the report we send after a job">' +
+      '<div class="vv-rhead"><span>Job report</span>Anstead \u00b7 Blocked shower drain</div>' +
+      '<div class="vv-rphotos"><img src="' + IMG.cable + '" alt="Tree roots wound around the drain cleaning cable" loading="eager"><img src="' + IMG.bucket + '" alt="Roots pulled out of the shower drain, in a bucket" loading="eager"></div>' +
+      '<div class="vv-rbody"><p><b>Found</b><span>Cleared in June, blocked solid again by November. Tree roots in the shower and basin lines.</span></p>' +
+      '<p><b>Fixed</b><span>Shower and basin lines cleared full-width with a 4-inch root cutter.</span></p>' +
+      '<p><b>Next</b><span>Camera inspection recommended, so the owner can see where the roots get in.</span></p></div>' +
+      '<p class="vv-rnote">A real report from a real job, address removed. This is what you get after every visit.</p></div>' +
     '</div></div></section>' +
 
     '<section class="vv-strip" aria-label="Why Viva"><div class="vv-wrap">' +
