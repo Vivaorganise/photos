@@ -60,7 +60,7 @@ footer{justify-content:center;background:#0E1E28}
 <div id="report" hidden><div class="reportActions"><h2 id="reportTitle"></h2><button id="continue">Continue</button></div><p id="ownerReply"></p><ol id="missed"></ol></div>
 <section id="agencyLobby" aria-labelledby="agencyTitle">
 <h2 id="agencyTitle" tabindex="-1">Agency leaderboard</h2><a id="home" href="https://www.vivaplumbing.com">← Back to vivaplumbing.com</a>
-<p>Tap an agency to play. Highest level cleared wins, with fees breaking ties. Scores are saved on this browser.</p>
+<p>Tap an agency to play. Highest level cleared wins, with fees breaking ties. Scores are shared on every device.</p>
 <ol id="agencyRanks"></ol>
 <form id="agencyForm">
 <input id="agencyName" aria-label="Agency name" placeholder="Agency name" required maxlength="48" autocomplete="off">
@@ -1422,6 +1422,46 @@ try{
 function saveAgencies(){
   try{localStorage.setItem(agencyKey,JSON.stringify(agencyData));}catch{}
 }
+// Shared leaderboard (one list for every device). This browser keeps a copy so the game still works offline.
+const LB="https://script.google.com/macros/s/AKfycbyNGZSlg2_j8xmd7aS-C8k9SbBwXGm9sFSMf9O8y3veV4u0DWSdfrsKtn2pAZoes9aq7g/exec";
+let lbServer=new Map();
+function cleanAgency(name){return String(name||"").replace(/[<>"\\]/g,"").replace(/\s+/g," ").trim().slice(0,48);}
+async function lbCall(params){
+  try{
+    const r=await fetch(LB+"?"+new URLSearchParams(params),{credentials:"omit"});
+    const out=await r.json();
+    if(out&&Array.isArray(out.rows))lbMerge(out.rows);
+    return out;
+  }catch{return null;}
+}
+function lbMerge(rows){
+  lbServer=new Map();
+  for(const r of rows){
+    const key=String(r.name).toLowerCase();lbServer.set(key,r);
+    let row=agencyData.scores.find(item=>item.name.toLowerCase()===key);
+    if(!row){row={name:String(r.name)};agencyData.scores.push(row);}
+    const s=r.level>0?{level:r.level,fees:r.fees}:null;
+    if(s&&(!row.score||compareScores(s,row.score)<0))row.score=s;
+  }
+  saveAgencies();
+  if(mode==="intro"&&!$("agencyLobby").hidden)renderRanks();
+}
+function lbPush(row,retry=true){
+  if(!row||!row.score)return;
+  lbCall({action:"score",name:row.name,level:row.score.level,fees:row.score.fees}).then(out=>{
+    if(out&&out.slow&&retry)setTimeout(()=>lbPush(row,false),6000);
+  });
+}
+async function lbSync(){
+  const out=await lbCall({action:"list"});
+  if(!out||!out.ok)return;
+  // send up anything this browser has that the shared list doesn't (older saves, offline games)
+  for(const row of agencyData.scores){
+    const s=lbServer.get(row.name.toLowerCase());
+    if(row.score&&(!s||compareScores(row.score,{level:s.level,fees:s.fees})<0))await lbCall({action:"score",name:row.name,level:row.score.level,fees:row.score.fees});
+    else if(!s)await lbCall({action:"add",name:row.name});
+  }
+}
 function compareScores(a,b){
   return (b.level??0)-(a.level??0)||(b.fees??0)-(a.fees??0);
 }
@@ -1432,6 +1472,7 @@ function saveAgencyScore(level=highestLevel){
   if(!activeAgency.score||compareScores(score,activeAgency.score)<0){
     activeAgency.score=score;
     saveAgencies();
+    lbPush(activeAgency);
   }
 }
 function showLobby(focus=false){
@@ -1442,6 +1483,11 @@ function showLobby(focus=false){
   $("hud").textContent="Friday rush";
   $("note").textContent="";
   $("agencyName").value="";
+  renderRanks();
+  if(focus)$("agencyTitle").focus();
+  lbCall({action:"list"});
+}
+function renderRanks(){
   const sorted=[...agencyData.scores].sort((a,b)=>
     compareScores(a.score??{},b.score??{})||a.name.localeCompare(b.name));
   let rank=0, lastScore;
@@ -1459,14 +1505,13 @@ function showLobby(focus=false){
     li.append(button);
     return li;
   }));
-  if(focus)$("agencyTitle").focus();
 }
 $("agencyForm").onsubmit=event=>{
   event.preventDefault();
-  const name=$("agencyName").value.trim().replace(/\s+/g," ");
+  const name=cleanAgency($("agencyName").value);
   if(!name){$("agencyName").focus();return;}
   let row=agencyData.scores.find(item=>item.name.toLowerCase()===name.toLowerCase());
-  if(!row){row={name};agencyData.scores.push(row);saveAgencies();}
+  if(!row){row={name};agencyData.scores.push(row);saveAgencies();lbCall({action:"add",name});}
   start(row);
 };
 $("guestPlay").onclick=()=>start(null);
@@ -1966,6 +2011,6 @@ if(document.fullscreenEnabled&&document.querySelector("main").requestFullscreen)
     full.textContent=document.fullscreenElement?"Exit full screen":"Full screen";
   });
 }
-showLobby();$("go").onclick=()=>action();$("continue").onclick=nextRoom;
+showLobby();lbSync();$("go").onclick=()=>action();$("continue").onclick=nextRoom;
 requestAnimationFrame(frame);
 </script></html>
