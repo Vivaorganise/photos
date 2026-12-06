@@ -185,7 +185,7 @@
       '<div class="vv-rphotos"><img src="' + IMG.cable + '" alt="Tree roots wound around the drain cleaning cable" loading="eager"><img src="' + IMG.bucket + '" alt="Roots pulled out of the shower drain, in a bucket" loading="eager"></div>' +
       '<div class="vv-rbody"><p><b>Found</b><span>Shower backing up within seconds. Tree roots in the shower line, and a large root in the basin line.</span></p>' +
       '<p><b>Fixed</b><span>Big drain machine in from the gully. Shower and basin lines cleared full-width with a 4-inch root cutter.</span></p>' +
-      '<p><b>Also</b><span>Seized basin waste spotted and quoted, so the owner could approve it without a second callout.</span></p></div>' +
+      '<p><b>Also</b><span>Seized basin waste spotted and quoted for the owner to approve.</span></p></div>' +
       '<p class="vv-rnote">A real report from a real job, address removed. This is what you get after every visit.</p></div>' +
     '</div></div></section>' +
 
