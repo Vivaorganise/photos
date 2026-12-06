@@ -5,7 +5,7 @@
 *{box-sizing:border-box}body{margin:0;background:#45C6E5 var(--viva,none) 0 0/240px 165px repeat;color:#0E1E28;font:650 16px system-ui,sans-serif}main{width:min(100%,1080px);height:100vh;height:100dvh;margin:auto;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto}
 header{grid-row:1}#report{grid-row:2}.stage{grid-row:3}#tools{grid-row:4}.note{grid-row:5}
 header{background:#fff;box-shadow:0 2px 10px #0e1e2822}header,footer{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;padding:7px 12px;flex-wrap:wrap}
-h1{font-size:clamp(17px,4vw,30px);margin:0;letter-spacing:-.03em;display:flex;align-items:center;gap:10px}h1 small{font-size:.45em;font-weight:700;color:#0B6E91;letter-spacing:0}#vivaLogo{height:clamp(26px,5vw,42px);width:auto;border-radius:6px}#hud{color:#0B6E91;font-size:clamp(11px,2.5vw,15px);font-variant-numeric:tabular-nums}
+h1{font-size:clamp(17px,4vw,30px);margin:0;letter-spacing:-.03em;display:flex;align-items:center;gap:10px}h1 small{font-size:.45em;font-weight:700;color:#0B6E91;letter-spacing:0}#vivaLogo{height:clamp(26px,5vw,42px);width:auto;border-radius:6px}#siteHome{display:inline-flex}#siteBack{display:inline-flex;align-items:center;padding:7px 12px;background:#0E1E28;color:#fff;border-radius:9px;font-weight:750;text-decoration:none;white-space:nowrap}@media(max-width:600px){#siteBack{padding:4px 6px;font-size:11px}#siteBack .sbx{display:none}}#hud{color:#0B6E91;font-size:clamp(11px,2.5vw,15px);font-variant-numeric:tabular-nums}
 .stage{min-height:0;container-type:size;display:grid;place-items:center}
 .playfield{position:relative;width:min(100cqw,calc(100cqh * 12 / 7));aspect-ratio:12/7}
 canvas{width:100%;height:100%;display:block;background:#dec9a9;touch-action:none;cursor:crosshair}
@@ -56,7 +56,7 @@ footer{justify-content:center;background:#0E1E28}
 #agencyName{min-width:130px;flex:1;padding:9px;font:inherit;border-radius:8px;border:2px solid #9FDDEE}
 #guestPlay{background:#fff;color:#0E1E28;border:2px solid #0E1E28}
 </style>
-<main><header><h1><img id="vivaLogo" alt="Viva Plumbing">Boperty Manager <small>by Viva Plumbing</small></h1><span id="hud">Friday rush</span><div id="screenControls"><button id="full" hidden>Full screen</button><button id="mute" aria-pressed="true">Sound on</button></div></header>
+<main><header><h1><a id="siteHome" href="https://www.vivaplumbing.com" aria-label="Back to vivaplumbing.com"><img id="vivaLogo" alt="Viva Plumbing"></a>Boperty Manager <small>by Viva Plumbing</small></h1><span id="hud">Friday rush</span><div id="screenControls"><a id="siteBack" href="https://www.vivaplumbing.com">&larr; <span class="sbx">Viva </span>website</a><button id="full" hidden>Full screen</button><button id="mute" aria-pressed="true">Sound on</button></div></header>
 <div id="report" hidden><div class="reportActions"><h2 id="reportTitle"></h2><button id="continue">Continue</button></div><p id="ownerReply"></p><ol id="missed"></ol></div>
 <section id="agencyLobby" aria-labelledby="agencyTitle">
 <h2 id="agencyTitle" tabindex="-1">Agency leaderboard</h2><a id="home" href="https://www.vivaplumbing.com">← Back to vivaplumbing.com</a>
