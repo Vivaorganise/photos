@@ -1594,7 +1594,12 @@ function lbMerge(rows){
     if(!row){row={name:String(r.name)};agencyData.scores.push(row);}
     const s=r.level>0?{level:r.level,fees:r.fees}:null;
     if(s&&(!row.score||compareScores(s,row.score)<0))row.score=s;
+    if(!row.score||(s&&compareScores(s,row.score)<=0))delete row.pending;   // the shared list has it - nothing left to send
   }
+  // 8 Dec: the shared list is the master. An agency removed from it (a test or rude name) is dropped here too,
+  // unless this browser has a score it still has to send (pending). Before this, every browser that had seen
+  // a name sent it back up, so a deleted agency kept coming back.
+  if(rows.length<100)agencyData.scores=agencyData.scores.filter(row=>row.pending||lbServer.has(row.name.toLowerCase()));
   saveAgencies();
   if(mode==="intro"&&!$("agencyLobby").hidden)renderRanks();
 }
@@ -1607,9 +1612,10 @@ function lbPush(row,retry=true){
 async function lbSync(){
   const out=await lbCall({action:"list"});
   if(!out||!out.ok)return;
-  // send up anything this browser has that the shared list doesn't (older saves, offline games)
-  for(const row of agencyData.scores){
+  // send up anything this browser played that the shared list doesn't have (offline games)
+  for(const row of [...agencyData.scores]){
     const s=lbServer.get(row.name.toLowerCase());
+    if(!row.pending)continue;   // 8 Dec: only send what this browser played and the shared list doesn't have yet
     if(row.score&&(!s||compareScores(row.score,{level:s.level,fees:s.fees})<0))await lbCall({action:"score",name:row.name,level:row.score.level,fees:row.score.fees});
     else if(!s)await lbCall({action:"add",name:row.name});
   }
@@ -1622,7 +1628,7 @@ function saveAgencyScore(level=highestLevel){
   if(!activeAgency||!highestLevel)return;
   const score={level:highestLevel,fees:game.cash};
   if(!activeAgency.score||compareScores(score,activeAgency.score)<0){
-    activeAgency.score=score;
+    activeAgency.score=score;activeAgency.pending=true;
     saveAgencies();
     lbPush(activeAgency);
   }
@@ -1663,7 +1669,7 @@ $("agencyForm").onsubmit=event=>{
   const name=cleanAgency($("agencyName").value);
   if(!name){$("agencyName").focus();return;}
   let row=agencyData.scores.find(item=>item.name.toLowerCase()===name.toLowerCase());
-  if(!row){row={name};agencyData.scores.push(row);saveAgencies();lbCall({action:"add",name});}
+  if(!row){row={name,pending:true};agencyData.scores.push(row);saveAgencies();lbCall({action:"add",name});}
   start(row);
 };
 $("guestPlay").onclick=()=>start(null);
