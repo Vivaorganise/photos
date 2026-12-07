@@ -139,12 +139,12 @@
   }
 
   var SERVICES = [
-    ['Leaking taps and toilets', 'Our most common jobs. Washers, cartridges, cisterns, running toilets and new tapware.', '<path d="M7 4h7v4H7z"/><path d="M10.5 8v3"/><path d="M5 11h11a3 3 0 0 1 3 3v1"/><path d="M19 18v.01"/><path d="M19 21v.01"/>'],
-    ['Blocked drains and tree roots', 'Drain machines, root cutters and camera inspections to find the cause.', '<path d="M3 12h6l3-6 3 12 3-6h3"/>'],
-    ['Hot water', 'Repairs and replacements for electric, gas and heat pump systems.', '<path d="M12 3c3 4 5 6.5 5 10a5 5 0 0 1-10 0c0-3.5 2-6 5-10z"/>'],
-    ['Gas fitting', 'Cooktops, hot water connections, gas leaks and compliance work.', '<path d="M12 22c4-2 6-5.5 6-9 0-3-2-5-3-6 0 2-1 3-2.5 3.5C13 8 12 5 9 2c0 4-3 6.5-3 11 0 3.5 2 7 6 9z"/>'],
-    ['Leak investigations', 'Finding the hidden leak behind the damp wall or the high water bill.', '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>'],
-    ['Water compliance for rentals', 'Water efficiency checks and fixes for rental properties.', '<path d="M9 12l2 2 4-4"/><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/>']
+    ['Leaking taps and toilets', 'Our most common jobs. Washers, cartridges, cisterns, running toilets and new tapware.', '<path d="M7 4h7v4H7z"/><path d="M10.5 8v3"/><path d="M5 11h11a3 3 0 0 1 3 3v1"/><path d="M19 18v.01"/><path d="M19 21v.01"/>', 'taps-and-toilets-brisbane'],
+    ['Blocked drains and tree roots', 'Drain machines, root cutters and camera inspections to find the cause.', '<path d="M3 12h6l3-6 3 12 3-6h3"/>', 'blocked-drains-brisbane'],
+    ['Hot water', 'Repairs and replacements for electric, gas and heat pump systems.', '<path d="M12 3c3 4 5 6.5 5 10a5 5 0 0 1-10 0c0-3.5 2-6 5-10z"/>', 'hot-water-brisbane'],
+    ['Gas fitting', 'Cooktops, hot water connections, gas leaks and compliance work.', '<path d="M12 22c4-2 6-5.5 6-9 0-3-2-5-3-6 0 2-1 3-2.5 3.5C13 8 12 5 9 2c0 4-3 6.5-3 11 0 3.5 2 7 6 9z"/>', 'gas-fitting-brisbane'],
+    ['Leak investigations', 'Finding the hidden leak behind the damp wall or the high water bill.', '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>', 'leak-detection-brisbane'],
+    ['Water compliance for rentals', 'Water efficiency checks and fixes for rental properties.', '<path d="M9 12l2 2 4-4"/><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/>', 'water-efficiency-rentals-queensland']
   ];
 
   var FAQ = [
@@ -208,12 +208,12 @@
     '</div><div class="vv-answer" aria-live="polite">' + answer('tap') + '</div></div></section>' +
 
     '<section class="vv-sec"><div class="vv-wrap"><p class="vv-eyebrow">Services</p><h2 class="vv-h2" style="margin-top:10px">What we fix</h2>' +
-      '<div class="vv-grid">' + SERVICES.map(function (s) { return '<a class="vv-card" href="/services" style="text-decoration:none">' + ico(s[2]) + '<h3>' + s[0] + '</h3><p>' + s[1] + '</p></a>'; }).join('') + '</div>' +
+      '<div class="vv-grid">' + SERVICES.map(function (s) { return '<a class="vv-card" href="/plumbing/' + s[3] + '" style="text-decoration:none">' + ico(s[2]) + '<h3>' + s[0] + '</h3><p>' + s[1] + '</p></a>'; }).join('') + '</div>' +
     '</div></section>' +
 
     '<section class="vv-pm vv-sec" id="vv-pm"><div class="vv-wrap">' +
       '<p class="vv-eyebrow">For property managers</p><h2 class="vv-h2" style="margin-top:10px;max-width:820px">We get the balance between tenant, owner and you.</h2>' +
-      '<p class="vv-lead" style="margin-top:16px">Most of our work comes from real estate agencies. We stick to the owner’s scope and limits, keep the tenant happy, and keep you in the loop without you chasing.</p>' +
+      '<p class="vv-lead" style="margin-top:16px">Most of our work comes from real estate agencies. We stick to the owner’s scope and limits, keep the tenant happy, and keep you in the loop without you chasing. <a href="/plumbing/property-managers-brisbane" style="font-weight:800;color:#0B6E91">How we work with agencies →</a></p>' +
       '<div class="vv-steps">' +
         '<div class="vv-step"><h3>Send the work order</h3><p>Email it to ' + MAIL + '. That’s all you need to do.</p></div>' +
         '<div class="vv-step"><h3>We book the tenant</h3><p>We arrange access, or collect keys from your office and note who agreed to entry.</p></div>' +
