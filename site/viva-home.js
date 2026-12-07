@@ -11,9 +11,9 @@
     hand: M + 'c4e11c_31df1851f8d848cf90c50d02ffd87e54~mv2.jpg',
     shower: M + 'c4e11c_4a9f46a9b51d4092a4965f5ff768485b~mv2.jpg',
     taps: M + 'c4e11c_c7a0253664a3423b9d91e8f7875ef7cf~mv2.jpg',
-    vanity: M + 'c4e11c_0e4f399aa35f42dc9f6d1c570d60239e~mv2.jpg/v1/fill/w_880,h_1100,al_c,q_85/new-vanity-toowong.jpg',
+    vanity: M + 'c4e11c_0e4f399aa35f42dc9f6d1c570d60239e~mv2.jpg/v1/crop/x_10,y_175,w_630,h_788,q_90/new-vanity-toowong.jpg',
     toilet: M + 'c4e11c_b18f16cf49fb49bb8614b985c4c813c6~mv2.jpg/v1/fill/w_800,h_600,al_c,q_80/new-toilet-new-farm.jpg',
-    gauge: M + 'c4e11c_66fb4e61e52c4e46892143f3aacaf9d2~mv2.jpg/v1/fill/w_800,h_600,al_c,q_80/water-pressure-chelmer.jpg',
+    mixer: M + 'c4e11c_b2b38a1b1a8e475a82b04552f3ae4678~mv2.jpg/v1/fill/w_800,h_600,al_c,q_80/new-basin-mixer-st-lucia.jpg',
     lpg: M + 'c4e11c_a351fafce1d04bc2a6d1cc63d54802a1~mv2.jpg/v1/fill/w_800,h_600,al_c,q_80/lpg-compliance-upper-mount-gravatt.jpg'
   };
   var PHONE = '0475 521 500', TEL = 'tel:0475521500', SMS = 'sms:0475521500', MAIL = 'info@vivaplumbing.com';
@@ -44,13 +44,13 @@
   ".vv-note{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:22px;font-size:14px;color:#5B6E79}" +
   ".vv-note span{display:inline-flex;align-items:center;gap:8px}.vv-note i{width:7px;height:7px;border-radius:50%;background:#45C6E5;display:inline-block}" +
   ".vv-photo{position:relative;margin:0;justify-self:end;width:100%;max-width:430px}" +
-  ".vv-photo img{width:100%;aspect-ratio:4/5;height:auto;object-fit:cover;display:block;border-radius:28px;box-shadow:0 28px 60px rgba(14,30,40,.13)}" +
+  ".vv-photo img{width:100%;aspect-ratio:4/5;height:auto;object-fit:cover;object-position:50% 0;display:block;border-radius:28px;box-shadow:0 28px 60px rgba(14,30,40,.13)}" +
   ".vv-photo figcaption{position:absolute;left:16px;bottom:16px;background:rgba(255,255,255,.95);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;color:#0E1E28;box-shadow:0 6px 16px rgba(14,30,40,.10)}" +
   /* three quiet promises */
   ".vv-why{background:#fff;border-bottom:1px solid #E6F2F6}.vv-why .vv-wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;padding-top:34px;padding-bottom:34px}" +
   ".vv-why div{display:flex;gap:14px;align-items:flex-start}.vv-why b{display:block;font-size:16px;margin-bottom:2px}.vv-why span{font-size:14.5px;color:#5B6E79}" +
   /* sticker (now lives on the game card) */
-  ".vv-sticker{position:absolute;right:18px;top:18px;width:118px;height:118px;border-radius:50%;background:#FFD23F;color:#0E1E28;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px;transform:rotate(9deg);border:3px dashed #0E1E28}" +
+  ".vv-sticker{position:absolute;right:-16px;top:-34px;z-index:2;box-shadow:0 8px 20px rgba(14,30,40,.25);width:118px;height:118px;border-radius:50%;background:#FFD23F;color:#0E1E28;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px;transform:rotate(9deg);border:3px dashed #0E1E28}" +
   ".vv-sticker b{font-family:'Space Grotesk',Inter,sans-serif;font-size:9.5px;letter-spacing:.08em}.vv-sticker strong{font-family:'Space Grotesk',Inter,sans-serif;font-size:12px;line-height:1.05;margin:3px 0}.vv-sticker small{font-size:7.5px;line-height:1.2;font-weight:600}" +
   /* picker */
   ".vv-pick{background:#EAF8FC}.vv-pick .vv-wrap{display:grid;grid-template-columns:.9fr 1.1fr;gap:48px;align-items:start}" +
@@ -91,7 +91,7 @@
   ".vv-two{display:grid;grid-template-columns:1.2fr .8fr;gap:28px;align-items:start}" +
   ".vv-area{border-radius:22px;background:#EAF8FC;padding:32px}" +
   ".vv-subs{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.vv-subs span{background:#fff;border-radius:999px;padding:7px 14px;font-weight:600;font-size:14px}" +
-  ".vv-game{border-radius:22px;background:#0E1E28;color:#fff;padding:32px;display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden}" +
+  ".vv-game{border-radius:22px;background:#0E1E28;color:#fff;padding:32px;display:flex;flex-direction:column;gap:12px;position:relative}.vv-game h3{padding-right:84px}" +
   ".vv-game p{color:#C9D7DE}" +
   /* final cta */
   ".vv-final{background:#45C6E5}.vv-final .vv-wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:24px;padding-top:56px;padding-bottom:56px}" +
@@ -101,8 +101,8 @@
   "@media(max-width:900px){.vv-hero .vv-wrap,.vv-pick .vv-wrap,.vv-two{grid-template-columns:1fr}.vv-hero .vv-wrap{gap:36px;padding-top:48px;padding-bottom:56px}.vv-hero:after{display:none}.vv-photo{justify-self:stretch;max-width:none}.vv-photo img{aspect-ratio:4/3}.vv-grid,.vv-jobs{grid-template-columns:1fr 1fr}.vv-steps{grid-template-columns:1fr 1fr}.vv-why .vv-wrap{grid-template-columns:1fr;gap:18px}.vv-faq{grid-template-columns:1fr}}" +
   "@media(max-width:600px){.vv-wrap{padding:0 18px}.vv-sec{padding:52px 0}.vv-grid,.vv-jobs,.vv-steps{grid-template-columns:1fr}.vv-btn{width:100%}.vv-hero .vv-wrap{padding-top:36px;padding-bottom:44px;gap:28px}.vv-hero h1{font-size:32px;line-height:1.1}.vv-hero .vv-lead{font-size:17px;margin:16px 0 24px}.vv-h2{font-size:28px}.vv-lead{font-size:16px}" +
   ".vv-eyebrow{font-size:12px}.vv-note{font-size:13px}.vv-answer{padding:22px;min-height:0}.vv-answer h3{font-size:22px}.vv-door{padding:20px}.vv-door h3{font-size:20px}.vv-area,.vv-game{padding:24px}.vv-urgent .vv-long{display:none}.vv-urgent .vv-wrap{padding-top:8px;padding-bottom:8px;font-size:13px}" +
-  ".vv-final .vv-wrap{padding-top:40px;padding-bottom:40px}.vv-job img{height:210px}.vv-chip{font-size:14px;min-height:42px;padding:0 14px}.vv-faq summary{font-size:16px}.vv-step{padding:20px}.vv-pmcta .vv-btn{width:100%}.vv-card{padding:20px;gap:8px}.vv-card h3{font-size:19px}.vv-photo figcaption{left:12px;bottom:12px;font-size:12px}}" +
-  "@media(max-width:360px){.vv-wrap{padding:0 16px}.vv-hero h1{font-size:29px}.vv-h2{font-size:25px}.vv-game h3{font-size:24px!important}.vv-sticker{width:96px;height:96px;right:10px;top:10px}.vv-sticker strong{font-size:10px}.vv-sticker b{font-size:8px}.vv-sticker small{font-size:6.5px}}";
+  ".vv-final .vv-wrap{padding-top:40px;padding-bottom:40px}.vv-job img{height:210px}.vv-chip{font-size:14px;min-height:42px;padding:0 14px}.vv-faq summary{font-size:16px}.vv-step{padding:20px}.vv-pmcta .vv-btn{width:100%}.vv-card{padding:20px;gap:8px}.vv-card h3{font-size:19px}.vv-photo figcaption{left:12px;bottom:12px;font-size:12px}.vv-sticker{right:-6px;top:-30px;width:104px;height:104px}.vv-sticker strong{font-size:10.5px}.vv-sticker b{font-size:8.5px}.vv-sticker small{font-size:7px}}" +
+  "@media(max-width:360px){.vv-wrap{padding:0 16px}.vv-hero h1{font-size:29px}.vv-h2{font-size:25px}.vv-game h3{font-size:24px!important}.vv-sticker{width:96px;height:96px;right:-6px;top:-30px}.vv-sticker strong{font-size:10px}.vv-sticker b{font-size:8px}.vv-sticker small{font-size:6.5px}}";
 
   var tick = '<i class="vv-tick" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#45C6E5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></i>';
   function ico(path) { return '<span class="vv-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0B6E91" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + path + '</svg></span>'; }
@@ -172,7 +172,7 @@
       '<div class="vv-ctas"><a class="vv-btn vv-dark" href="' + TEL + '">' + phoneIco + 'Call ' + PHONE + '</a>' +
       '<a class="vv-btn vv-ghost" href="#vv-help">Book a job</a></div>' +
       '<p class="vv-note"><span><i></i>Free quotes from photos</span><span><i></i>Monday to Friday, 7am to 5pm</span></p>' +
-    '</div><figure class="vv-photo"><img src="' + IMG.vanity + '" alt="A new vanity and basin mixer installed by Viva Plumbing in Toowong" width="880" height="1100" loading="eager"><figcaption>New vanity, Toowong</figcaption></figure>' +
+    '</div><figure class="vv-photo"><img src="' + IMG.vanity + '" alt="A new vanity and basin mixer installed by Viva Plumbing in Toowong" width="630" height="788" loading="eager"><figcaption>New vanity, Toowong</figcaption></figure>' +
     '</div></section>' +
 
     '<section class="vv-why" aria-label="Why Viva"><div class="vv-wrap">' +
@@ -211,7 +211,7 @@
     '<section class="vv-sec"><div class="vv-wrap"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px"><div><p class="vv-eyebrow">Recent jobs</p><h2 class="vv-h2" style="margin-top:10px">Real jobs, real photos</h2></div><a href="/blog" style="font-weight:800;color:#0B6E91">More job stories →</a></div>' +
       '<div class="vv-jobs">' +
         '<a class="vv-job" href="/plumbing/toilet-repairs-brisbane" style="text-decoration:none"><img src="' + IMG.toilet + '" alt="New toilet suite installed in New Farm" loading="lazy"><div><span class="vv-tag">New Farm \u00b7 Toilets</span><h3>A new toilet suite</h3><p>The old suite was worn out. A new skew-outlet suite went in, with the waste altered to suit.</p><b style="color:#0B6E91">Toilet repairs \u2192</b></div></a>' +
-        '<a class="vv-job" href="/post/low-water-pressure-fixed-chelmer" style="text-decoration:none"><img src="' + IMG.gauge + '" alt="Checking water pressure with a gauge in Chelmer" loading="lazy"><div><span class="vv-tag">Chelmer \u00b7 Water pressure</span><h3>Weak flow, upstairs and down</h3><p>Our crew went fixture by fixture, clearing blockages and fitting new shower roses until every tap ran strong.</p><b style="color:#0B6E91">Read the job \u2192</b></div></a>' +
+        '<a class="vv-job" href="/plumbing/vanity-basins-brisbane" style="text-decoration:none"><img src="' + IMG.mixer + '" alt="New basin mixer installed in St Lucia" loading="lazy"><div><span class="vv-tag">St Lucia \u00b7 Basin taps</span><h3>A leaking basin mixer</h3><p>Replaced with a new cast chrome mixer, and the vanity resealed.</p><b style="color:#0B6E91">Vanities and basins \u2192</b></div></a>' +
         '<a class="vv-job" href="/post/lpg-gas-compliance-upper-mount-gravatt" style="text-decoration:none"><img src="' + IMG.lpg + '" alt="LPG gas bottles at a rental in Upper Mount Gravatt" loading="lazy"><div><span class="vv-tag">Upper Mount Gravatt \u00b7 Gas</span><h3>Ready for the new tenants</h3><p>Our licensed gas fitter brought the LPG installation up to standard and tested it gas tight.</p><b style="color:#0B6E91">Read the job \u2192</b></div></a>' +
       '</div></div></section>' +
 
@@ -221,7 +221,7 @@
 
     '<section class="vv-sec"><div class="vv-wrap vv-two">' +
       '<div class="vv-area"><p class="vv-eyebrow">Where we work</p><h2 class="vv-h2" style="margin-top:10px;font-size:34px">Greater Brisbane</h2><p class="vv-lead" style="margin-top:12px">Based in Brisbane’s west and working right across the city. Recent jobs include:</p>' + jobMap() + '<div class="vv-subs">' + SUBURBS.map(function (s) { return '<span>' + s + '</span>'; }).join('') + '</div><p style="margin-top:16px"><a href="/service-locations" style="font-weight:800;color:#0B6E91">All service locations →</a></p></div>' +
-      '<div class="vv-game"><div class="vv-sticker" role="note" aria-label="A joke award: voted the best plumbers in the universe by Audrey, aged 5"><b>IT\u2019S OFFICIAL!</b><strong>Voted the best plumbers in the universe*</strong><small>*by Audrey, aged 5. Entirely unbiased, obviously.</small></div><p class="vv-eyebrow" style="color:#45C6E5;padding-right:120px">Property manager’s break</p><h3 style="font-size:30px">Play Boperty Manager</h3><p>Bop angry tenants, keep the RTA out of reception and survive the exit inspection. Made for PMs, with a Viva flavour.</p><a class="vv-btn vv-blue" href="/boperty" style="align-self:flex-start">Play now</a></div>' +
+      '<div class="vv-game"><div class="vv-sticker" role="note" aria-label="A joke award: voted the best plumbers in the universe by Audrey, aged 5"><b>IT\u2019S OFFICIAL!</b><strong>Voted the best plumbers in the universe*</strong><small>*by Audrey, aged 5. Entirely unbiased, obviously.</small></div><p class="vv-eyebrow" style="color:#45C6E5;padding-right:96px">Property manager’s break</p><h3 style="font-size:30px">Play Boperty Manager</h3><p>Bop angry tenants, keep the RTA out of reception and survive the exit inspection. Made for PMs, with a Viva flavour.</p><a class="vv-btn vv-blue" href="/boperty" style="align-self:flex-start">Play now</a></div>' +
     '</div></section>' +
 
     '<section class="vv-final"><div class="vv-wrap"><div><h2>Got a plumbing problem? Let’s sort it.</h2><p style="margin-top:8px;font-weight:600">Monday to Friday, 7am to 5pm · Greater Brisbane</p></div><div class="vv-ctas"><a class="vv-btn vv-dark" href="' + TEL + '">' + phoneIco + 'Call ' + PHONE + '</a><a class="vv-btn vv-light" href="mailto:' + MAIL + '">Email us</a></div></div></section>';
