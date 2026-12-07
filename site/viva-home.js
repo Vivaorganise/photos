@@ -1,4 +1,4 @@
-/* Viva Plumbing homepage - custom element <viva-home>. Hosted on photos.vivaplumbing.com/site/ */
+/* Viva Plumbing homepage v3 (7 Dec 2026, calm first impression) - custom element <viva-home>. Hosted on photos.vivaplumbing.com/site/ */
 (function () {
   var M = 'https://static.wixstatic.com/media/';
   var IMG = {
@@ -10,7 +10,11 @@
     cable: M + 'c4e11c_9353df11b3a742f5ae3d24c81af81644~mv2.jpg',
     hand: M + 'c4e11c_31df1851f8d848cf90c50d02ffd87e54~mv2.jpg',
     shower: M + 'c4e11c_4a9f46a9b51d4092a4965f5ff768485b~mv2.jpg',
-    taps: M + 'c4e11c_c7a0253664a3423b9d91e8f7875ef7cf~mv2.jpg'
+    taps: M + 'c4e11c_c7a0253664a3423b9d91e8f7875ef7cf~mv2.jpg',
+    vanity: M + 'c4e11c_0e4f399aa35f42dc9f6d1c570d60239e~mv2.jpg/v1/fill/w_880,h_1100,al_c,q_85/new-vanity-toowong.jpg',
+    toilet: M + 'c4e11c_b18f16cf49fb49bb8614b985c4c813c6~mv2.jpg/v1/fill/w_800,h_600,al_c,q_80/new-toilet-new-farm.jpg',
+    gauge: M + 'c4e11c_66fb4e61e52c4e46892143f3aacaf9d2~mv2.jpg/v1/fill/w_800,h_600,al_c,q_80/water-pressure-chelmer.jpg',
+    lpg: M + 'c4e11c_a351fafce1d04bc2a6d1cc63d54802a1~mv2.jpg/v1/fill/w_800,h_600,al_c,q_80/lpg-compliance-upper-mount-gravatt.jpg'
   };
   var PHONE = '0475 521 500', TEL = 'tel:0475521500', SMS = 'sms:0475521500', MAIL = 'info@vivaplumbing.com';
 
@@ -29,37 +33,25 @@
   ".vv-btn:focus-visible,.vv-chip:focus-visible{outline:3px solid #0E1E28;outline-offset:3px}" +
   ".vv-dark{background:#0E1E28;color:#fff!important}.vv-light{background:#fff;color:#0E1E28!important}.vv-ghost{background:transparent;color:#0E1E28!important;box-shadow:inset 0 0 0 2px #0E1E28}" +
   ".vv-blue{background:#45C6E5;color:#0E1E28!important}" +
-  /* hero */
-  ".vv-hero{background:#1DB9E4 url(https://photos.vivaplumbing.com/site/vivapiping.jpg) repeat;background-size:520px auto;position:relative;overflow:hidden}" +
-  ".vv-hero:before{content:'';position:absolute;inset:0;background:linear-gradient(100deg,rgba(29,185,228,.55) 0%,rgba(29,185,228,.15) 60%,rgba(29,185,228,0) 100%);pointer-events:none}" +
-  /* Audrey's sticker */
-  ".vv-rwrap{position:relative;justify-self:end;width:100%;max-width:470px}.vv-sticker{position:absolute;right:-44px;top:-96px;width:176px;height:176px;border-radius:50%;background:#FFD23F;color:#0E1E28;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;transform:rotate(9deg);box-shadow:0 10px 26px rgba(14,30,40,.28);border:4px dashed #0E1E28;z-index:2}" +
-  ".vv-sticker b{font-family:'Space Grotesk',Inter,sans-serif;font-size:13px;letter-spacing:.08em}.vv-sticker strong{font-family:'Space Grotesk',Inter,sans-serif;font-size:17px;line-height:1.05;margin:4px 0}.vv-sticker small{font-size:10.5px;line-height:1.2;font-weight:600}" +
-  ".vv-herotext{position:relative}" +
-  /* the job report card (the thing that makes us different) */
-  ".vv-report{background:#fff;border-radius:24px;box-shadow:0 24px 60px rgba(14,30,40,.30);overflow:hidden;width:100%}" +
-  ".vv-report .vv-rhead{background:#0E1E28;color:#fff;padding:14px 20px;display:flex;justify-content:flex-start;gap:12px;align-items:center;font-size:13px;font-weight:700}" +
-  ".vv-report .vv-rhead span{color:#45C6E5;letter-spacing:.1em;text-transform:uppercase}" +
-  ".vv-rphotos{display:grid;grid-template-columns:1.4fr 1fr;grid-template-rows:220px;gap:6px;padding:6px;height:232px;overflow:hidden}.vv-rphotos img{width:100%!important;height:220px!important;max-height:220px!important;min-height:0!important;object-fit:cover;border-radius:14px;display:block}" +
-  ".vv-rbody{padding:16px 20px 20px;display:grid;gap:10px;font-size:14.5px}" +
-  ".vv-rbody p{display:grid;grid-template-columns:96px 1fr;gap:10px}.vv-rbody p b{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:#0B6E91;padding-top:2px}" +
-  ".vv-rnote{font-size:12px;color:#5B6E79;padding:0 20px 16px}" +
-  ".vv-hero .vv-wrap{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;padding-top:76px;padding-bottom:80px}" +
-  ".vv-hero h1{font-size:clamp(38px,5vw,62px);line-height:1.12;position:relative;z-index:0}" +
-  ".vv-hero h1 em{font-style:normal;position:relative;z-index:-1;background:#fff;padding:0 .18em;border-radius:.18em;box-decoration-break:clone;-webkit-box-decoration-break:clone}" +
-  ".vv-hero .vv-lead{color:#0E1E28;font-size:19px;margin:22px 0 28px}" +
+  /* hero: calm first impression */
+  ".vv-hero{background:linear-gradient(180deg,#EEF9FD 0%,#FFFFFF 78%);position:relative;overflow:hidden}" +
+  ".vv-hero:after{content:'';position:absolute;right:-160px;top:-180px;width:620px;height:620px;border-radius:50%;background:radial-gradient(circle,#D7F1FA 0%,rgba(215,241,250,0) 70%);pointer-events:none}" +
+  ".vv-hero .vv-wrap{position:relative;z-index:1;display:grid;grid-template-columns:1.1fr .9fr;gap:64px;align-items:center;padding-top:80px;padding-bottom:88px}" +
+  ".vv-hero h1{font-size:clamp(36px,4.6vw,58px);line-height:1.07;margin-top:16px}" +
+  ".vv-hero h1 span{color:#0B8FB8}" +
+  ".vv-hero .vv-lead{font-size:19px;color:#3D5260;margin:22px 0 32px;max-width:540px}" +
   ".vv-ctas{display:flex;flex-wrap:wrap;gap:12px}" +
-  ".vv-proof{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:28px;font-weight:700;font-size:14px}" +
-  ".vv-proof span{display:inline-flex;align-items:center;gap:8px}" +
-  ".vv-tick{width:20px;height:20px;border-radius:50%;background:#0E1E28;display:inline-grid;place-items:center;flex:none}" +
-  ".vv-collage{display:grid;grid-template-columns:1fr 1fr;gap:14px;height:520px}" +
-  ".vv-collage figure{margin:0;position:relative;border-radius:22px;overflow:hidden;box-shadow:0 18px 40px rgba(14,30,40,.25)}" +
-  ".vv-collage figure:first-child{grid-row:span 2}" +
-  ".vv-collage img{width:100%;height:100%;object-fit:cover;display:block}" +
-  ".vv-collage figcaption{position:absolute;left:10px;bottom:10px;right:10px;background:rgba(14,30,40,.86);color:#fff;font-size:13px;font-weight:600;padding:8px 12px;border-radius:10px}" +
-  /* strip */
-  ".vv-strip{background:#0E1E28;color:#fff}.vv-strip .vv-wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding-top:26px;padding-bottom:26px}" +
-  ".vv-strip b{display:block;font-family:'Space Grotesk',Inter,sans-serif;font-size:20px;color:#45C6E5}.vv-strip span{font-size:14px;color:#C9D7DE}" +
+  ".vv-note{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:22px;font-size:14px;color:#5B6E79}" +
+  ".vv-note span{display:inline-flex;align-items:center;gap:8px}.vv-note i{width:7px;height:7px;border-radius:50%;background:#45C6E5;display:inline-block}" +
+  ".vv-photo{position:relative;margin:0;justify-self:end;width:100%;max-width:430px}" +
+  ".vv-photo img{width:100%;aspect-ratio:4/5;height:auto;object-fit:cover;display:block;border-radius:28px;box-shadow:0 28px 60px rgba(14,30,40,.13)}" +
+  ".vv-photo figcaption{position:absolute;left:16px;bottom:16px;background:rgba(255,255,255,.95);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;color:#0E1E28;box-shadow:0 6px 16px rgba(14,30,40,.10)}" +
+  /* three quiet promises */
+  ".vv-why{background:#fff;border-bottom:1px solid #E6F2F6}.vv-why .vv-wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;padding-top:34px;padding-bottom:34px}" +
+  ".vv-why div{display:flex;gap:14px;align-items:flex-start}.vv-why b{display:block;font-size:16px;margin-bottom:2px}.vv-why span{font-size:14.5px;color:#5B6E79}" +
+  /* sticker (now lives on the game card) */
+  ".vv-sticker{position:absolute;right:18px;top:18px;width:118px;height:118px;border-radius:50%;background:#FFD23F;color:#0E1E28;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px;transform:rotate(9deg);border:3px dashed #0E1E28}" +
+  ".vv-sticker b{font-family:'Space Grotesk',Inter,sans-serif;font-size:9.5px;letter-spacing:.08em}.vv-sticker strong{font-family:'Space Grotesk',Inter,sans-serif;font-size:12px;line-height:1.05;margin:3px 0}.vv-sticker small{font-size:7.5px;line-height:1.2;font-weight:600}" +
   /* picker */
   ".vv-pick{background:#EAF8FC}.vv-pick .vv-wrap{display:grid;grid-template-columns:.9fr 1.1fr;gap:48px;align-items:start}" +
   ".vv-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}" +
@@ -104,12 +96,13 @@
   /* final cta */
   ".vv-final{background:#45C6E5}.vv-final .vv-wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:24px;padding-top:56px;padding-bottom:56px}" +
   ".vv-final h2{font-size:clamp(28px,3.6vw,42px)}" +
-  ".vv-urgent{background:#0E1E28;color:#fff;font-size:14px}.vv-urgent .vv-wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;padding-top:10px;padding-bottom:10px}.vv-urgent a{display:inline-flex;align-items:center;gap:8px;font-weight:800;color:#45C6E5!important;text-decoration:none!important;white-space:nowrap}.vv-doors{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:28px}.vv-door{display:flex;flex-direction:column;gap:8px;padding:26px;border-radius:20px;background:#fff;border:2px solid #DCEBF0;text-decoration:none!important;transition:border-color .15s,transform .15s}.vv-door:hover{border-color:#45C6E5;transform:translateY(-3px)}.vv-door h3{font-size:22px}.vv-door p{color:#3D5260;font-size:15px;flex:1}.vv-door b{color:#0B6E91}.vv-map{width:100%;height:auto;margin-top:18px;background:#fff;border-radius:16px}@media(max-width:900px){.vv-doors{grid-template-columns:1fr}}" +
+  ".vv-urgent{background:#E3F5FB;color:#0E1E28;font-size:14px}.vv-urgent .vv-wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;padding-top:10px;padding-bottom:10px}.vv-urgent a{display:inline-flex;align-items:center;gap:8px;font-weight:800;color:#0B6E91!important;text-decoration:none!important;white-space:nowrap}.vv-doors{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:28px}.vv-door{display:flex;flex-direction:column;gap:8px;padding:26px;border-radius:20px;background:#fff;border:2px solid #DCEBF0;text-decoration:none!important;transition:border-color .15s,transform .15s}.vv-door:hover{border-color:#45C6E5;transform:translateY(-3px)}.vv-door h3{font-size:22px}.vv-door p{color:#3D5260;font-size:15px;flex:1}.vv-door b{color:#0B6E91}.vv-map{width:100%;height:auto;margin-top:18px;background:#fff;border-radius:16px}@media(max-width:900px){.vv-doors{grid-template-columns:1fr}}" +
   /* sticky mobile bar */
-  ".vv-bar{display:none}" +
-  "@media(max-width:900px){.vv-sticker{right:-8px;top:-62px;width:150px;height:150px;padding:12px}.vv-sticker strong{font-size:14px}.vv-sticker b{font-size:11px}.vv-sticker small{font-size:9px}.vv-rwrap{justify-self:stretch;max-width:none;margin-top:52px}.vv-hero .vv-wrap,.vv-pick .vv-wrap,.vv-two{grid-template-columns:1fr}.vv-collage{height:380px}.vv-grid,.vv-jobs{grid-template-columns:1fr 1fr}.vv-steps{grid-template-columns:1fr 1fr}.vv-strip .vv-wrap{grid-template-columns:1fr 1fr}.vv-faq{grid-template-columns:1fr}}" +
-  "@media(max-width:600px){.vv-sec{padding:56px 0}.vv-grid,.vv-jobs,.vv-steps{grid-template-columns:1fr}.vv-collage{height:300px}.vv-btn{width:100%}" +
-  ".vv-bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:9999;gap:8px;padding:10px;background:rgba(255,255,255,.97);box-shadow:0 -4px 18px rgba(14,30,40,.15)}.vv-bar a{flex:1}}";
+  "@media(max-width:900px){.vv-hero .vv-wrap,.vv-pick .vv-wrap,.vv-two{grid-template-columns:1fr}.vv-hero .vv-wrap{gap:36px;padding-top:48px;padding-bottom:56px}.vv-hero:after{display:none}.vv-photo{justify-self:stretch;max-width:none}.vv-photo img{aspect-ratio:4/3}.vv-grid,.vv-jobs{grid-template-columns:1fr 1fr}.vv-steps{grid-template-columns:1fr 1fr}.vv-why .vv-wrap{grid-template-columns:1fr;gap:18px}.vv-faq{grid-template-columns:1fr}}" +
+  "@media(max-width:600px){.vv-wrap{padding:0 18px}.vv-sec{padding:52px 0}.vv-grid,.vv-jobs,.vv-steps{grid-template-columns:1fr}.vv-btn{width:100%}.vv-hero .vv-wrap{padding-top:36px;padding-bottom:44px;gap:28px}.vv-hero h1{font-size:32px;line-height:1.1}.vv-hero .vv-lead{font-size:17px;margin:16px 0 24px}.vv-h2{font-size:28px}.vv-lead{font-size:16px}" +
+  ".vv-eyebrow{font-size:12px}.vv-note{font-size:13px}.vv-answer{padding:22px;min-height:0}.vv-answer h3{font-size:22px}.vv-door{padding:20px}.vv-door h3{font-size:20px}.vv-area,.vv-game{padding:24px}.vv-urgent .vv-long{display:none}.vv-urgent .vv-wrap{padding-top:8px;padding-bottom:8px;font-size:13px}" +
+  ".vv-final .vv-wrap{padding-top:40px;padding-bottom:40px}.vv-job img{height:210px}.vv-chip{font-size:14px;min-height:42px;padding:0 14px}.vv-faq summary{font-size:16px}.vv-step{padding:20px}.vv-pmcta .vv-btn{width:100%}.vv-card{padding:20px;gap:8px}.vv-card h3{font-size:19px}.vv-photo figcaption{left:12px;bottom:12px;font-size:12px}}" +
+  "@media(max-width:360px){.vv-wrap{padding:0 16px}.vv-hero h1{font-size:29px}.vv-h2{font-size:25px}.vv-game h3{font-size:24px!important}.vv-sticker{width:96px;height:96px;right:10px;top:10px}.vv-sticker strong{font-size:10px}.vv-sticker b{font-size:8px}.vv-sticker small{font-size:6.5px}}";
 
   var tick = '<i class="vv-tick" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#45C6E5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></i>';
   function ico(path) { return '<span class="vv-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0B6E91" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + path + '</svg></span>'; }
@@ -171,29 +164,21 @@
 
   function html() {
     return '' +
-    '<div class="vv-urgent"><div class="vv-wrap"><span><b>Water that won\u2019t stop, or a gas smell?</b> Turn it off at the meter if you can, then call us now.</span><a href="' + TEL + '">' + phoneIco + PHONE + '</a></div></div>' +
-    '<section class="vv-hero"><div class="vv-wrap"><div class="vv-herotext">' +
-      '<p class="vv-eyebrow" style="color:#0E1E28">Brisbane plumbers · Homes and rental properties</p>' +
-      '<h1 style="margin-top:14px">Plumbing fixed properly. <em>Photos to prove it.</em></h1>' +
-      '<p class="vv-lead">Leaks, blocked drains, hot water and gas for homeowners, landlords and property managers. Every job comes back with photos and a plain-English write-up.</p>' +
+    '<div class="vv-urgent"><div class="vv-wrap"><span><b>Burst pipe or a gas smell?</b><span class="vv-long"> Turn it off at the meter if you can, then call us.</span></span><a href="' + TEL + '">' + phoneIco + PHONE + '</a></div></div>' +
+    '<section class="vv-hero"><div class="vv-wrap"><div>' +
+      '<p class="vv-eyebrow">Local plumbers \u00b7 Brisbane</p>' +
+      '<h1>Plumbing done properly, <span>without the fuss.</span></h1>' +
+      '<p class="vv-lead">Friendly, licensed plumbers for Brisbane homes, landlords and property managers. Leaks, drains, hot water and gas, explained in plain English.</p>' +
       '<div class="vv-ctas"><a class="vv-btn vv-dark" href="' + TEL + '">' + phoneIco + 'Call ' + PHONE + '</a>' +
-      '<a class="vv-btn vv-light" href="#vv-help">Book a job</a>' +
-      '<a class="vv-btn vv-ghost" href="#vv-pm">I’m a property manager</a></div>' +
-      '<div class="vv-proof"><span>' + tick + 'Photos on every job</span><span>' + tick + 'Free quotes from photos</span><span>' + tick + 'Owner approves before extra work</span></div>' +
-    '</div><div class="vv-rwrap"><div class="vv-sticker" role="note" aria-label="A joke award: voted the best plumbers in the universe by Audrey, aged 5"><b>IT\u2019S OFFICIAL!</b><strong>Voted the best plumbers in the universe*</strong><small>*by Audrey, aged 5. Entirely unbiased, obviously.</small></div><div class="vv-report" aria-label="An example of the report we send after a job">' +
-      '<div class="vv-rhead"><span>Job report</span>Anstead \u00b7 Blocked shower drain</div>' +
-      '<div class="vv-rphotos"><img src="' + IMG.cable + '" alt="Tree roots wound around the drain cleaning cable" loading="eager"><img src="' + IMG.bucket + '" alt="Roots pulled out of the shower drain, in a bucket" loading="eager"></div>' +
-      '<div class="vv-rbody"><p><b>Found</b><span>Shower backing up within seconds. Tree roots in the shower line, and a large root in the basin line.</span></p>' +
-      '<p><b>Fixed</b><span>Big drain machine in from the gully. Shower and basin lines cleared full-width with a 4-inch root cutter.</span></p>' +
-      '<p><b>Health check</b><span>Whilst on site, noted a seized basin waste. Owner notified.</span></p></div>' +
-      '<p class="vv-rnote">A real report from a real job, address removed. This is what you get after every visit.</p></div>' +
-    '</div></div></section>' +
+      '<a class="vv-btn vv-ghost" href="#vv-help">Book a job</a></div>' +
+      '<p class="vv-note"><span><i></i>Free quotes from photos</span><span><i></i>Monday to Friday, 7am to 5pm</span></p>' +
+    '</div><figure class="vv-photo"><img src="' + IMG.vanity + '" alt="A new vanity and basin mixer installed by Viva Plumbing in Toowong" width="880" height="1100" loading="eager"><figcaption>New vanity, Toowong</figcaption></figure>' +
+    '</div></section>' +
 
-    '<section class="vv-strip" aria-label="Why Viva"><div class="vv-wrap">' +
-      '<div><b>Real photos</b><span>Every job documented, start to finish</span></div>' +
-      '<div><b>Owner-first quotes</b><span>No surprise extras on your invoice</span></div>' +
-      '<div><b>Agency-ready</b><span>Work orders, keys and tenant access handled</span></div>' +
-      '<div><b>Greater Brisbane</b><span>Local plumbers, based in the west</span></div>' +
+    '<section class="vv-why" aria-label="Why Viva"><div class="vv-wrap">' +
+      '<div>' + ico('<path d="M4 7h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.5"/>') + '<p><b>Photos and plain-English notes</b><span>So you can see what was done.</span></p></div>' +
+      '<div>' + ico('<path d="M9 12l2 2 4-4"/><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/>') + '<p><b>Extra work quoted first</b><span>The owner approves before we go further.</span></p></div>' +
+      '<div>' + ico('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>') + '<p><b>Local to Brisbane\u2019s west</b><span>Working right across Greater Brisbane.</span></p></div>' +
     '</div></section>' +
 
     '<section class="vv-sec" style="padding-bottom:64px"><div class="vv-wrap"><p class="vv-eyebrow">Start here</p><h2 class="vv-h2" style="margin-top:10px">Who are we helping today?</h2><div class="vv-doors">' +
@@ -225,9 +210,9 @@
 
     '<section class="vv-sec"><div class="vv-wrap"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px"><div><p class="vv-eyebrow">Recent jobs</p><h2 class="vv-h2" style="margin-top:10px">Real jobs, real photos</h2></div><a href="/blog" style="font-weight:800;color:#0B6E91">More job stories →</a></div>' +
       '<div class="vv-jobs">' +
-        '<article class="vv-job"><img src="' + IMG.trap + '" alt="Laundry trap being cleared in Toowong" loading="lazy"><div><span class="vv-tag">Toowong · Blocked drains</span><h3>Tree roots, and a sock</h3><p>Kitchen and laundry drains blocked and overflowing at a rental.</p><p class="vv-found"><b>Found:</b> roots 20 to 26 m down the sewer line, plus mud and a sock in the laundry trap.</p></div></article>' +
-        '<article class="vv-job"><img src="' + IMG.cable + '" alt="Roots on a drain cleaning cable in Anstead" loading="lazy"><div><span class="vv-tag">Anstead · Shower drain</span><h3>A shower that backed up in seconds</h3><p>Turn the shower on and the water had nowhere to go.</p><p class="vv-found"><b>Fixed:</b> big drain machine in, shower and basin lines cleared full-width with a 4-inch cutter.</p></div></article>' +
-        '<article class="vv-job"><img src="' + IMG.shower + '" alt="Shower head running with the taps off in Kenmore" loading="lazy"><div><span class="vv-tag">Kenmore · Taps and drains</span><h3>A shower that wouldn’t stop</h3><p>Running shower head and a blocked shower in one visit.</p><p class="vv-found"><b>Fixed:</b> worn-out tapware replaced, and roots pulled from 3 m and 5 m down the waste.</p></div></article>' +
+        '<a class="vv-job" href="/plumbing/toilet-repairs-brisbane" style="text-decoration:none"><img src="' + IMG.toilet + '" alt="New toilet suite installed in New Farm" loading="lazy"><div><span class="vv-tag">New Farm \u00b7 Toilets</span><h3>A new toilet suite</h3><p>The old suite was worn out. A new skew-outlet suite went in, with the waste altered to suit.</p><b style="color:#0B6E91">Toilet repairs \u2192</b></div></a>' +
+        '<a class="vv-job" href="/post/low-water-pressure-fixed-chelmer" style="text-decoration:none"><img src="' + IMG.gauge + '" alt="Checking water pressure with a gauge in Chelmer" loading="lazy"><div><span class="vv-tag">Chelmer \u00b7 Water pressure</span><h3>Weak flow, upstairs and down</h3><p>Our crew went fixture by fixture, clearing blockages and fitting new shower roses until every tap ran strong.</p><b style="color:#0B6E91">Read the job \u2192</b></div></a>' +
+        '<a class="vv-job" href="/post/lpg-gas-compliance-upper-mount-gravatt" style="text-decoration:none"><img src="' + IMG.lpg + '" alt="LPG gas bottles at a rental in Upper Mount Gravatt" loading="lazy"><div><span class="vv-tag">Upper Mount Gravatt \u00b7 Gas</span><h3>Ready for the new tenants</h3><p>Our licensed gas fitter brought the LPG installation up to standard and tested it gas tight.</p><b style="color:#0B6E91">Read the job \u2192</b></div></a>' +
       '</div></div></section>' +
 
     '<section class="vv-sec" style="background:#F6FBFD"><div class="vv-wrap"><p class="vv-eyebrow">Good to know</p><h2 class="vv-h2" style="margin-top:10px">Common questions</h2><div class="vv-faq">' +
@@ -236,10 +221,10 @@
 
     '<section class="vv-sec"><div class="vv-wrap vv-two">' +
       '<div class="vv-area"><p class="vv-eyebrow">Where we work</p><h2 class="vv-h2" style="margin-top:10px;font-size:34px">Greater Brisbane</h2><p class="vv-lead" style="margin-top:12px">Based in Brisbane’s west and working right across the city. Recent jobs include:</p>' + jobMap() + '<div class="vv-subs">' + SUBURBS.map(function (s) { return '<span>' + s + '</span>'; }).join('') + '</div><p style="margin-top:16px"><a href="/service-locations" style="font-weight:800;color:#0B6E91">All service locations →</a></p></div>' +
-      '<div class="vv-game"><p class="vv-eyebrow" style="color:#45C6E5">Property manager’s break</p><h3 style="font-size:30px">Play Boperty Manager</h3><p>Bop angry tenants, keep the RTA out of reception and survive the exit inspection. Made for PMs, with a Viva flavour.</p><a class="vv-btn vv-blue" href="/boperty" style="align-self:flex-start">Play now</a></div>' +
+      '<div class="vv-game"><div class="vv-sticker" role="note" aria-label="A joke award: voted the best plumbers in the universe by Audrey, aged 5"><b>IT\u2019S OFFICIAL!</b><strong>Voted the best plumbers in the universe*</strong><small>*by Audrey, aged 5. Entirely unbiased, obviously.</small></div><p class="vv-eyebrow" style="color:#45C6E5;padding-right:120px">Property manager’s break</p><h3 style="font-size:30px">Play Boperty Manager</h3><p>Bop angry tenants, keep the RTA out of reception and survive the exit inspection. Made for PMs, with a Viva flavour.</p><a class="vv-btn vv-blue" href="/boperty" style="align-self:flex-start">Play now</a></div>' +
     '</div></section>' +
 
-    '<section class="vv-final"><div class="vv-wrap"><div><h2>Got a plumbing problem? Let’s sort it.</h2><p style="margin-top:8px;font-weight:600">Monday to Friday, 7am to 5pm · Greater Brisbane</p></div><div class="vv-ctas"><a class="vv-btn vv-dark" href="' + TEL + '">' + phoneIco + 'Call ' + PHONE + '</a><a class="vv-btn vv-light" href="mailto:' + MAIL + '">Email ' + MAIL + '</a></div></div></section>';
+    '<section class="vv-final"><div class="vv-wrap"><div><h2>Got a plumbing problem? Let’s sort it.</h2><p style="margin-top:8px;font-weight:600">Monday to Friday, 7am to 5pm · Greater Brisbane</p></div><div class="vv-ctas"><a class="vv-btn vv-dark" href="' + TEL + '">' + phoneIco + 'Call ' + PHONE + '</a><a class="vv-btn vv-light" href="mailto:' + MAIL + '">Email us</a></div></div></section>';
   }
 
   class VivaHome extends HTMLElement {
