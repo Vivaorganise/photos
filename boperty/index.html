@@ -95,7 +95,7 @@ const owners=[
 ];
 let inspSlot="A", playRooms=[0,2];
 const inspectionGoal=()=>inspSlot==="A"?8:10;
-const waveGoals=[16,20,24,28,32,36];   // longer rushes - more bops to clear reception
+const waveGoals=[18,22,26,30,34,38];   // longer rushes - more bops to clear reception (8 Dec: +2 each, 70 s)
 const waveNames=["Friday rush","Share-house rush","Angry owners","Key-return chaos","Quote chasers","Last-minute stampede"];
 const officeRushes={
   3:{batch:2,interval:1160,lines:["There’s a key missing. Probably the garage one.","Can I leave the keys with the café next door?","Which one of these twelve keys is for the back door?"]},
@@ -735,7 +735,7 @@ function drawBoss(b,now){
     const hx=b.x+(-ly*Math.sin(th))*b.s, hy=b.y+(86+ly*Math.cos(th))*b.s;
     for(let i=0;i<5;i++){const a=now/230+i*1.256;text("★",hx+Math.cos(a)*42,hy-30+Math.sin(a)*12,18,"#f2d24a","center",900);}
     if(t>500){const k=clamp((t-500)/300,0,1);g.save();g.translate(480,150);g.scale(.5+k*.6,.5+k*.6);text("K.O.!",0,0,72,"#c0392b","center",900);g.restore();
-      text("PROBLEM CLIENT HANDLED · +$200",480,200,20,"#2c6256","center",900);}
+      text("PROBLEM CLIENT HANDLED · +$300",480,200,20,"#2c6256","center",900);}
   }
 }
 function drawSwallow(b,now){
@@ -855,13 +855,12 @@ function playSound(event,who){
 /* =====================================================================
    BOSSES - one per boss wave, each with their own throws
    ===================================================================== */
-const BOSSES={
-  0:{key:"tenant",name:"THE TENANT WHO’S HAD ENOUGH",short:"Tenant",hp:16,shout:"“WHERE’S THE MANAGER?”",note:"“I EMAILED YOU FOUR TIMES!”",throws:["PAPERWORK","KEYS","BOTTLE"],shapes:[0,1,2],exit:"Reception is clear. Time for the exit inspection."},
-  1:{key:"karen",name:"KAREN · SHARE-HOUSE SPOKESPERSON",short:"Karen",hp:19,shout:"“I WANT THE MANAGER!”",note:"“I’d like to speak to whoever’s in charge.”",throws:["PAPERWORK","KEYS","BOTTLE"],shapes:[0,1,2],exit:"The share-house spokesperson has gone to write a review."},
-  3:{key:"investor",name:"THE INVESTOR · 14 PROPERTIES",short:"Investor",hp:21,shout:"“WHO APPROVED THIS INVOICE?”",note:"“I’ve got a guy who’d do it for half.”",throws:["QUOTES","INVOICE","GOLF BALL"],shapes:[0,0,3],exit:"The investor has gone to get a fourth quote."},
-  5:{key:"bodycorp",name:"BODY CORPORATE CHAIR",short:"Body corp",hp:23,shout:"“THAT’S A BREACH OF BYLAW 4.2!”",note:"“The committee has CONCERNS.”",throws:["BYLAWS","PARKING NOTICE","MINUTES"],shapes:[0,0,0],exit:"The committee will discuss it at the next AGM."}
+const BOSSES={   // 8 Dec (Richie): fewer bosses, but harder - two of them, more hit points, quicker throws
+  2:{key:"investor",name:"THE INVESTOR · 14 PROPERTIES",short:"Investor",hp:30,shout:"“WHO APPROVED THIS INVOICE?”",note:"“I’ve got a guy who’d do it for half.”",throws:["QUOTES","INVOICE","GOLF BALL"],shapes:[0,0,3],exit:"The investor has gone to get a fourth quote."},
+  5:{key:"bodycorp",name:"BODY CORPORATE CHAIR",short:"Body corp",hp:38,shout:"“THAT’S A BREACH OF BYLAW 4.2!”",note:"“The committee has CONCERNS.”",throws:["BYLAWS","PARKING NOTICE","MINUTES"],shapes:[0,0,0],exit:"The committee will discuss it at the next AGM."}
 };
-const bossOf=()=>BOSSES[wave]||BOSSES[0];
+const BOSS_DESK=4;
+const bossOf=()=>BOSSES[wave]||BOSSES[5];
 function drawPaperShape(shape,label,r){
   if(shape===0){rect(-r,-r*.65,r*2,r*1.3,"#fff4d6",2);
     if(r>14&&label){g.save();g.scale(r/26,r/26);text(label.slice(0,9),0,-4,9,"#a33","center",900);g.restore();}
@@ -930,11 +929,17 @@ function clickExtras(at,now){
   return false;
 }
 
+/* 8 Dec (Richie: "can the money creation be more in line with each level"): every level pays about $500 for a good run.
+   Rush bops are worth less on the long waves, bonus rounds are scaled by MINI_K, inspections pay a fee on the bond claim. */
+const round5=v=>Math.round(v/5)*5;
+const bopPay=()=>Math.max(10,round5(350/waveGoals[wave]));
+const MINI_K={keys:2.5,rent:.25,shred:.45,stack:3.5,leaks:1,lineup:.7,openhome:1,qcat:1};
+const pay=(m,v)=>Math.max(5,round5(v*(MINI_K[m.type]||1)));
 /* =====================================================================
    BONUS ROUNDS between inspections
    ===================================================================== */
 // What follows each rush (and its boss). Only two exit inspections now; the rest are quick levels.
-const SCHEDULE=[["insp:A","keys"],["stack"],["rent"],["insp:B","shred"],["leaks"],[]];   // A and B are two different rooms picked at random each shift
+const SCHEDULE=[["insp:A","keys"],["stack"],["rent","lineup"],["insp:B","shred"],["leaks"],[]];   // 8 Dec: + Tenant line-up (match three)   // A and B are two different rooms picked at random each shift
 const STAGES=[];SCHEDULE.forEach((l,k)=>{STAGES.push("wave:"+k);l.forEach(x=>STAGES.push(x.startsWith("insp")?x:"mini:"+x));});
 const TOTAL_LEVELS=STAGES.length;
 function levelNo(kind,k){return STAGES.indexOf(kind==="mini"?"mini:"+k:kind+":"+k)+1;}
@@ -950,13 +955,14 @@ function afterWave(k){
   run(0);
 }
 const MINI_INFO={
-  keys:{title:"Key register",copy:"Four tenants dropped their keys back in one envelope. Flip the cards and match each key to its house - same colour, same picture. 40 seconds.",hud:"Key return"},
+  keys:{title:"Key register",copy:"Five tenants dropped their keys back in one envelope. Flip the cards and match each key to its house - same colour, same picture. 45 seconds.",hud:"Key return"},
   openhome:{title:"Open home: who gets in?",copy:"Everyone wants a look. Let the real applicants in and send the time-wasters packing. Read what they say, then tap WELCOME IN or NOT TODAY. Five mistakes and the owner wants a new agent.",hud:"Open home"},
   qcat:{title:"Bond dispute at QCAT",copy:"The tenant says the damage was already there. Pick the photo that proves it - Exhibit A, B or C. Six claims, nine seconds each.",hud:"QCAT"},
   rent:{title:"Rent day",copy:"It’s rent day. Slide the trust account tin left and right to catch the payments - coins, rent and bonds. Dodge the arrears notices and the cockroaches. Five in a row doubles up. 45 seconds, three lives.",hud:"Rent day"},
   stack:{title:"Stack the keys",copy:"A key tag swings across the top. Tap to drop it on the pile - whatever hangs over the edge gets chopped off. Line it up perfectly to keep it wide. Stack ten to clear the level.",hud:"Stack the keys"},
   shred:{title:"Shred day",copy:"The junk is flying in. Swipe across it to shred it - the more in one swipe, the better. Don’t shred anything with a gold star: the signed lease, the bond form or the rent. 45 seconds, three lives.",hud:"Shred day"},
-  leaks:{title:"Burst pipe Friday",copy:"A tenant reports a leak. Then another. Tap each leak to fix it before the water rises. Tap the Viva van once to clear the lot.",hud:"Burst pipes"}
+  lineup:{title:"Tenant line-up",copy:"The waiting room’s a mess. Tap a tenant, then tap the one beside them to swap places. Line up three or more of the same tenant to sign their leases - four or five in a row is a bonus, and chain reactions pay double. Sign 60 tenants in 60 seconds.",hud:"Tenant line-up"},
+  leaks:{title:"Burst pipe Friday",copy:"A tenant reports a leak. Then another. Tap each leak to fix it before the water rises - it rises fast. Hold on for 45 seconds. Tap the Viva van once to clear the lot.",hud:"Burst pipes"}
 };
 let miniNext=null;
 function miniBrief(type,next,after){
@@ -967,7 +973,7 @@ function miniBrief(type,next,after){
 }
 function startMini(type){
   const now=performance.now();hide();mode="mini";
-  const m=game.mini={type,after:game.mini&&game.mini.after,score:0,start:now,end:now+(type==="keys"?40000:type==="leaks"?35000:type==="openhome"?45000:60000),strikes:0};
+  const m=game.mini={type,after:game.mini&&game.mini.after,score:0,start:now,end:now+(type==="keys"?45000:type==="leaks"?45000:type==="openhome"?45000:60000),strikes:0};
   m.ready=true;
   if(type==="keys")setupKeys(m);
   if(type==="openhome")setupOpenHome(m,now);
@@ -976,6 +982,7 @@ function startMini(type){
   if(type==="rent")setupRent(m,now);
   if(type==="stack")setupStack(m,now);
   if(type==="leaks")setupLeaks(m,now);
+  if(type==="lineup")setupLineup(m,now);
 }
 function endMini(won,msg){
   const m=game.mini;if(mode!=="mini")return;
@@ -991,6 +998,7 @@ function miniHud(now){
   if(m.type==="rent")return "Rent day · "+m.caught+" banked · lives "+m.lives+" · $"+m.score+" · "+left+"s";
   if(m.type==="stack")return "Stack the keys · "+(m.stack.length-1)+" stacked · $"+m.score;
   if(m.type==="shred")return "Shred day · "+m.sliced+" shredded · lives "+m.lives+" · $"+m.score+" · "+left+"s";
+  if(m.type==="lineup")return "Tenant line-up · "+m.signed+"/"+LU_GOAL+" signed · $"+m.score+" · "+left+"s";
   if(m.type==="leaks")return "Burst pipes · water "+Math.round(m.water)+"% · fixed "+m.fixed+" · "+left+"s";
   return "";
 }
@@ -1003,6 +1011,7 @@ function stepMini(now){
   if(m.type==="rent")stepRent(m,now);
   if(m.type==="stack")stepStack(m,now);
   if(m.type==="leaks")stepLeaks(m,now);
+  if(m.type==="lineup")stepLineup(m,now);
 }
 function drawMini(now){
   const m=game.mini;if(!m)return;
@@ -1014,6 +1023,7 @@ function drawMini(now){
   if(m.type==="rent")drawRent(m,now);
   if(m.type==="stack")drawStack(m,now);
   if(m.type==="leaks")drawLeaks(m,now);
+  if(m.type==="lineup")drawLineup(m,now);
   if(mode==="mini"&&m.type!=="qcat"&&m.type!=="stack"){const k=clamp((m.end-now)/(m.end-m.start),0,1);rect(0,0,W*k,6,k<.2?"#c0392b":"#e9c88c");}
 }
 function miniClick(at,now){
@@ -1024,6 +1034,7 @@ function miniClick(at,now){
   if(m.type==="shred")clickShred(m,at,now);
   if(m.type==="stack")clickStack(m,at,now);
   if(m.type==="leaks")clickLeaks(m,at,now);
+  if(m.type==="lineup")clickLineup(m,at,now);
 }
 
 /* ---------- 1. Key return chaos (memory match) - colour + picture you remember ---------- */
@@ -1031,31 +1042,33 @@ const KEY_PROPS=[
   {name:"The red Queenslander",addr:"12 Smith St",c:"#d0453a",pic:"queenslander"},
   {name:"The blue unit block",addr:"4/88 Bay Tce",c:"#2e86c1",pic:"units"},
   {name:"The green cottage",addr:"7 Jacaranda Ave",c:"#2f9e57",pic:"cottage"},
-  {name:"The yellow beach shack",addr:"31 Esplanade",c:"#e8b923",pic:"shack"}
+  {name:"The yellow beach shack",addr:"31 Esplanade",c:"#e8b923",pic:"shack"},
+  {name:"The purple townhouse",addr:"2/15 Park Rd",c:"#8e44ad",pic:"townhouse"}
 ];
 function drawPropPic(kind,col,s){
   g.save();g.scale(s,s);
   if(kind==="queenslander"){poly([[-46,-8],[0,-38],[46,-8]],col);rect(-38,-8,76,30,"#f6efe2",2);for(let i=-30;i<=30;i+=12)line(i,22,i,40,"#8a6a4a",3);rect(-40,20,80,4,"#8a6a4a");rect(-26,-2,14,12,"#9ec7d8",1);rect(12,-2,14,12,"#9ec7d8",1);rect(-6,2,12,20,col,1);line(-38,10,38,10,"#e0d6c2",1);}
   else if(kind==="units"){rect(-30,-40,60,80,col,3);for(let r=0;r<3;r++)for(let c=0;c<3;c++)rect(-22+c*16,-32+r*20,10,12,"#dff0fa",1);rect(-6,24,12,16,"#1f3d55",1);}
   else if(kind==="cottage"){rect(-30,-6,52,38,"#f6efe2",2);poly([[-36,-6],[-4,-34],[28,-6]],col);rect(-20,6,12,12,"#9ec7d8",1);rect(2,10,12,22,col,1);rect(34,-4,5,36,"#7a5232");oval(36,-14,16,14,col);oval(28,-6,10,9,shade(col,-.2));}
+  else if(kind==="townhouse"){for(const dx of [-22,22]){rect(dx-20,-30,40,66,"#f3ead8",2);poly([[dx-24,-30],[dx,-48],[dx+24,-30]],col);rect(dx-12,-20,10,10,"#9ec7d8",1);rect(dx+2,-20,10,10,"#9ec7d8",1);rect(dx-6,10,12,26,col,1);}line(0,-30,0,36,"#8a7b66",2);}
   else{rect(-36,-2,72,28,"#f2e2b0",2);poly([[-42,-2],[0,-26],[42,-2]],col);rect(-8,6,16,20,"#5aa9c9",1);oval(30,-34,10,10,"#f7c948");for(let i=0;i<8;i++){const a=i*.785;line(30+Math.cos(a)*13,-34+Math.sin(a)*13,30+Math.cos(a)*18,-34+Math.sin(a)*18,"#f7c948",2);}oval(0,34,46,5,"#e9d9a8");}
   g.restore();
 }
 function setupKeys(m){
   const cards=[];KEY_PROPS.forEach((p,i)=>{cards.push({prop:i,kind:"key"});cards.push({prop:i,kind:"house"});});
   for(let i=cards.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cards[i],cards[j]]=[cards[j],cards[i]];}
-  cards.forEach((c,i)=>{c.x=95+(i%4)*200;c.y=95+Math.floor(i/4)*215;c.up=false;c.done=false;c.flip=0;});
-  m.cards=cards;m.open=[];m.matched=0;m.lock=0;m.end=m.start+40000;
+  cards.forEach((c,i)=>{c.x=26+(i%5)*184;c.y=95+Math.floor(i/5)*215;c.up=false;c.done=false;c.flip=0;});
+  m.cards=cards;m.open=[];m.matched=0;m.lock=0;m.end=m.start+45000;
 }
 function stepKeys(m,now){
   if(m.lock&&now>=m.lock){
     const [a,b]=m.open;
-    if(a.prop===b.prop){a.done=b.done=true;m.matched++;m.score+=30;bubbleEffect((a.x+b.x)/2+85,(a.y+b.y)/2+90,"KEYS BACK · "+KEY_PROPS[a.prop].name.toUpperCase()+" +$30",now);sound("coin");}
+    if(a.prop===b.prop){a.done=b.done=true;m.matched++;const v=pay(m,30);m.score+=v;bubbleEffect((a.x+b.x)/2+85,(a.y+b.y)/2+90,"KEYS BACK · +$"+v,now);sound("coin");}
     else{a.up=b.up=false;a.flip=b.flip=now;sound("miss");}
     m.open=[];m.lock=0;
-    if(m.matched===KEY_PROPS.length){const left=Math.ceil((m.end-now)/1000);m.score+=left*2;endMini(true,"Every key back on the hook with "+left+" seconds spare.");}
+    if(m.matched===KEY_PROPS.length){const left=Math.ceil((m.end-now)/1000);if(left>0)m.score+=pay(m,left*2);endMini(true,"Every key back on the hook with "+left+" seconds spare.");}
   }
-  if(now>=m.end)endMini(m.matched>=3,m.matched+" of "+KEY_PROPS.length+" keys matched. The rest are at the café next door.");
+  if(now>=m.end)endMini(m.matched>=KEY_PROPS.length-1,m.matched+" of "+KEY_PROPS.length+" keys matched. The rest are at the café next door.");
 }
 function drawKeys(m,now){
   rect(0,0,W,H,gradient(0,0,0,H,"#3b4a50","#25323a"));
@@ -1257,9 +1270,9 @@ function shredSwipe(m,a,b,now){
     m.bits.push({it,half:-1,x:it.x-8,y:it.y,vx:it.vx-.12,vy:it.vy-.1,rot:0,vr:-.008,at:now},{it,half:1,x:it.x+8,y:it.y,vx:it.vx+.12,vy:it.vy-.1,rot:0,vr:.008,at:now});
     for(let i=0;i<10;i++)m.bits.push({col:it.col,x:it.x,y:it.y,vx:(Math.random()-.5)*.5,vy:-Math.random()*.5,rot:Math.random()*3,vr:(Math.random()-.5)*.02,at:now});
     if(it.keep){m.lives--;bubbleEffect(it.x,it.y-40,"NOOO! THAT WAS THE "+it.label+"!",now);sound("sad");}
-    else{cut++;m.sliced++;m.swipeCount=(m.swipeCount||0)+1;m.score+=10;sound("deflect");
-      if(m.swipeCount>=3&&m.swipeCount%1===0){m.score+=10;bubbleEffect(it.x,it.y-40,m.swipeCount+"-IN-ONE COMBO! +$10",now);sound("coin");}
-      else bubbleEffect(it.x,it.y-40,"SHRED! +$10",now);}
+    else{cut++;m.sliced++;m.swipeCount=(m.swipeCount||0)+1;const shv=pay(m,10);m.score+=shv;sound("deflect");
+      if(m.swipeCount>=3&&m.swipeCount%1===0){const cv=pay(m,10);m.score+=cv;bubbleEffect(it.x,it.y-40,m.swipeCount+"-IN-ONE COMBO! +$"+cv,now);sound("coin");}
+      else bubbleEffect(it.x,it.y-40,"SHRED! +$"+shv,now);}
   }
 }
 function clickShred(m,at,now){shredDown=true;shredLast=at;m.swipeCount=0;shredTrail=[{...at,t:now}];}
@@ -1288,7 +1301,7 @@ function stepRent(m,now){
     if(it.y>=470&&it.y<=510&&Math.abs(it.x-m.tinX)<72){
       m.items=m.items.filter(x=>x!==it);
       if(it.bad){m.lives--;m.streak=0;bubbleEffect(it.x,430,it.k==="roach"?"EWW! A COCKROACH IN THE TRUST ACCOUNT!":"ARREARS NOTICE!",now);sound("sad");}
-      else{m.caught++;m.streak++;const mult=1+Math.floor(m.streak/5),v=it.v*mult;m.score+=v;m.pops.push({x:it.x,y:460,at:now,s:"+$"+v+(mult>1?" ×"+mult:"")});sound("coin");}
+      else{m.caught++;m.streak++;const mult=Math.min(3,1+Math.floor(m.streak/5)),v=pay(m,it.v*mult);m.score+=v;m.pops.push({x:it.x,y:460,at:now,s:"+$"+v+(mult>1?" ×"+mult:"")});sound("coin");}
     }
   }
   m.items=m.items.filter(it=>{if(it.y>H+30){if(!it.bad)m.streak=0;return false;}return true;});
@@ -1352,8 +1365,8 @@ function clickStack(m,at,now){
   const l=Math.max(c.x-c.w/2,top.x-top.w/2),r=Math.min(c.x+c.w/2,top.x+top.w/2),ov=r-l;
   const dropY=stackY(i,m)-70-m.cam;
   if(ov<=0){m.falls.push({x:c.x,y:dropY,w:c.w,col,vy:0,rot:0,vr:(c.x<top.x?-1:1)*.004});m.over=now;sound("sad");return;}
-  if(Math.abs(c.x-top.x)<7){m.perfect++;const w=Math.min(240,top.w+(m.perfect>=3?8:0));m.stack.push({x:top.x,w});m.score+=15;bubbleEffect(top.x,stackY(i,m)-40,"PERFECT! +$15",now);sound("victory");}
-  else{m.perfect=0;const nx=(l+r)/2;m.stack.push({x:nx,w:ov});m.score+=5;sound("deflect");
+  if(Math.abs(c.x-top.x)<7){m.perfect++;const w=Math.min(240,top.w+(m.perfect>=3?8:0));m.stack.push({x:top.x,w});const sv=pay(m,15);m.score+=sv;bubbleEffect(top.x,stackY(i,m)-40,"PERFECT! +$"+sv,now);sound("victory");}
+  else{m.perfect=0;const nx=(l+r)/2;m.stack.push({x:nx,w:ov});m.score+=pay(m,5);sound("deflect");
     const cutL=c.x-c.w/2<l, cw=c.w-ov, cx=cutL?(c.x-c.w/2+cw/2):(c.x+c.w/2-cw/2);
     m.falls.push({x:cx,y:stackY(i,m)-m.cam,w:cw,col,vy:0,rot:0,vr:(cutL?-1:1)*.005});}
   m.cur={x:m.stack.length%2?110:850,w:m.stack[m.stack.length-1].w,dir:m.stack.length%2?1:-1};
@@ -1361,16 +1374,16 @@ function clickStack(m,at,now){
 
 /* ---------- 4. Burst pipe Friday ---------- */
 const LEAK_SPOTS=[[205,170],[300,170],[420,170],[560,170],[700,170],[790,170],[255,250],[640,250],[205,330],[330,345],[470,345],[600,345],[735,345],[810,440],[150,440],[420,440]];
-function setupLeaks(m,now){m.leaks=[];m.water=0;m.fixed=0;m.next=now+700;m.van=true;}
+function setupLeaks(m,now){m.leaks=[];m.water=0;m.fixed=0;m.next=now+700;m.van=true;m.end=m.start+45000;}   // 8 Dec: 45 s, water rises faster
 function stepLeaks(m,now){
-  const el=clamp((now-m.start)/35000,0,1);
+  const el=clamp((now-m.start)/45000,0,1);
   if(now>=m.next){const free=LEAK_SPOTS.filter(s=>!m.leaks.some(l=>l.x===s[0]&&l.y===s[1]));
     if(free.length){const s=free[Math.floor(Math.random()*free.length)];m.leaks.push({x:s[0],y:s[1],at:now});sound("miss");}
     m.next=now+lerp(1500,620,el);}
   const dt=Math.min(65,now-(m.last||now));m.last=now;
-  m.water=clamp(m.water+m.leaks.length*dt*.0009*(1+el),0,100);
+  m.water=clamp(m.water+m.leaks.length*dt*.00135*(1+el),0,100);
   if(m.water>=100){endMini(false,"The tenant’s posted the photos on Facebook.");return;}
-  if(now>=m.end){const bonus=Math.round(100-m.water);m.score+=bonus;endMini(true,"The plumber’s arrived. Water level "+Math.round(m.water)+"%, bonus $"+bonus+".");}
+  if(now>=m.end){const bonus=pay(m,Math.round(100-m.water));m.score+=bonus;endMini(true,"The plumber’s arrived. Water level "+Math.round(m.water)+"%, bonus $"+bonus+".");}
 }
 function drawLeaks(m,now){
   rect(0,0,W,H,"#bfe3f2");
@@ -1398,10 +1411,148 @@ function drawLeaks(m,now){
   rect(330,512,300,34,"#1a252ce5",8);text("Water: "+Math.round(m.water)+"%",480,535,16,m.water>70?"#ff8a80":"#f2d9a9","center",900);
 }
 function clickLeaks(m,at,now){
-  if(m.van&&at.x<125&&at.y>440){m.van=false;m.fixed+=m.leaks.length;m.score+=m.leaks.length*10;m.leaks=[];m.water=Math.max(0,m.water-15);bubbleEffect(240,420,"VIVA’S HERE! ALL LEAKS FIXED",now);sound("honk");return;}
+  if(m.van&&at.x<125&&at.y>440){m.van=false;m.fixed+=m.leaks.length;if(m.leaks.length)m.score+=pay(m,m.leaks.length*10);m.leaks=[];m.water=Math.max(0,m.water-15);bubbleEffect(240,420,"VIVA’S HERE! ALL LEAKS FIXED",now);sound("honk");return;}
   const l=m.leaks.find(l=>Math.hypot(at.x-l.x,at.y-l.y)<30);
   if(!l){sound("miss");return;}
-  m.leaks=m.leaks.filter(x=>x!==l);m.fixed++;m.score+=10;bubbleEffect(l.x,l.y-30,"FIXED +$10",now);sound("deflect");shake(now,3,80);
+  m.leaks=m.leaks.filter(x=>x!==l);m.fixed++;const lv=pay(m,10);m.score+=lv;bubbleEffect(l.x,l.y-30,"FIXED +$"+lv,now);sound("deflect");shake(now,3,80);
+}
+
+
+/* ---------- 5. Tenant line-up (match three) - 8 Dec, Richie: "a candy crush type level where you need to match up the tenants" ---------- */
+const LU_COLS=8,LU_ROWS=6,LU_CELL=64,LU_X=(960-8*64)/2,LU_Y=92,LU_GOAL=60;
+const LU_TENANTS=[
+  {shirt:"#d0453a",hair:"bob",hairC:"#3a2a24",skin:"#f1c9a5"},
+  {shirt:"#2e86c1",hair:"bald",hairC:"#8a6a50",skin:"#d9a479",glasses:true},
+  {shirt:"#2f9e57",hair:"curls",hairC:"#2b1d18",skin:"#8d5a3b"},
+  {shirt:"#e8b923",hair:"cap",hairC:"#1f3d55",skin:"#f3d2b3"},
+  {shirt:"#8e44ad",hair:"bun",hairC:"#b5651d",skin:"#e8b98f"},
+  {shirt:"#e67e22",hair:"crop",hairC:"#4a3b2a",skin:"#c68a62",beard:true}
+];
+function luRand(){return Math.floor(Math.random()*LU_TENANTS.length);}
+function luMatches(gr){
+  const hit=new Set();
+  for(let r=0;r<LU_ROWS;r++){let run=1;for(let c=1;c<=LU_COLS;c++){const same=c<LU_COLS&&gr[r][c]&&gr[r][c-1]&&gr[r][c].t===gr[r][c-1].t;if(same)run++;else{if(run>=3)for(let k=c-run;k<c;k++)hit.add(r+","+k);run=1;}}}
+  for(let c=0;c<LU_COLS;c++){let run=1;for(let r=1;r<=LU_ROWS;r++){const same=r<LU_ROWS&&gr[r][c]&&gr[r-1][c]&&gr[r][c].t===gr[r-1][c].t;if(same)run++;else{if(run>=3)for(let k=r-run;k<r;k++)hit.add(k+","+c);run=1;}}}
+  return hit;
+}
+function luLongest(gr,hit){   // longest single run among the matches (for the 4- and 5-in-a-row bonus)
+  let best=0;for(const key of hit){const [r,c]=key.split(",").map(Number);let h=1,v=1;
+    for(let k=c+1;hit.has(r+","+k)&&gr[r][k].t===gr[r][c].t;k++)h++;for(let k=c-1;hit.has(r+","+k)&&gr[r][k].t===gr[r][c].t;k--)h++;
+    for(let k=r+1;hit.has(k+","+c)&&gr[k][c].t===gr[r][c].t;k++)v++;for(let k=r-1;hit.has(k+","+c)&&gr[k][c].t===gr[r][c].t;k--)v++;
+    best=Math.max(best,h,v);}
+  return best;
+}
+function luSwap(gr,a,b){const t=gr[a.r][a.c];gr[a.r][a.c]=gr[b.r][b.c];gr[b.r][b.c]=t;}
+function luHasMove(gr){
+  for(let r=0;r<LU_ROWS;r++)for(let c=0;c<LU_COLS;c++)for(const [dr,dc] of [[0,1],[1,0]]){
+    const r2=r+dr,c2=c+dc;if(r2>=LU_ROWS||c2>=LU_COLS)continue;
+    luSwap(gr,{r,c},{r:r2,c:c2});const ok=luMatches(gr).size>0;luSwap(gr,{r,c},{r:r2,c:c2});if(ok)return true;
+  }
+  return false;
+}
+function luFresh(){
+  let gr;
+  do{
+    gr=[];for(let r=0;r<LU_ROWS;r++){gr.push([]);for(let c=0;c<LU_COLS;c++){let t;
+      do{t=luRand();}while((c>=2&&gr[r][c-1].t===t&&gr[r][c-2].t===t)||(r>=2&&gr[r-1][c].t===t&&gr[r-2][c].t===t));
+      gr[r].push({t,dy:0,pop:0});}}
+  }while(!luHasMove(gr));
+  return gr;
+}
+function setupLineup(m,now){m.grid=luFresh();m.sel=null;m.signed=0;m.phase="idle";m.chain=0;m.last=now;m.nope=null;m.hint=0;m.lastMove=now;}
+function luCell(at){const c=Math.floor((at.x-LU_X)/LU_CELL),r=Math.floor((at.y-LU_Y)/LU_CELL);return c>=0&&c<LU_COLS&&r>=0&&r<LU_ROWS?{r,c}:null;}
+function luResolve(m,now){
+  const hit=luMatches(m.grid);
+  if(!hit.size){
+    m.phase="idle";m.chain=0;
+    if(m.signed>=LU_GOAL){const left=Math.max(0,Math.ceil((m.end-now)/1000));if(left)m.score+=pay(m,left*2);endMini(true,m.signed+" leases signed with "+left+" seconds to spare. The waiting room is empty!");return;}
+    if(!luHasMove(m.grid)){m.grid=luFresh();bubbleEffect(480,LU_Y+190,"NO MOVES - NEW LOT OF TENANTS",now);}
+    return;
+  }
+  m.chain++;
+  const n=hit.size,longest=luLongest(m.grid,hit);
+  let v=n*10*(m.chain>1?2:1);if(longest>=5)v+=50;else if(longest>=4)v+=20;
+  v=pay(m,v);m.score+=v;m.signed+=n;
+  for(const key of hit){const [r,c]=key.split(",").map(Number);m.grid[r][c].pop=now;}
+  const label=(longest>=5?"FIVE IN A ROW! ":longest>=4?"FOUR IN A ROW! ":"")+(m.chain>1?"CHAIN ×2! ":"")+n+" LEASES SIGNED +$"+v;
+  const any=[...hit][0].split(",").map(Number);
+  bubbleEffect(LU_X+any[1]*LU_CELL+32,LU_Y+any[0]*LU_CELL,label,now);
+  sound(m.chain>1?"combo":"coin");
+  m.phase="pop";m.popUntil=now+230;
+}
+function luCollapse(m){
+  for(let c=0;c<LU_COLS;c++){
+    const keep=[];for(let r=LU_ROWS-1;r>=0;r--){const cell=m.grid[r][c];if(!cell.pop)keep.push({cell,from:r});}
+    let r=LU_ROWS-1;
+    for(const k of keep){k.cell.dy-=(r-k.from)*LU_CELL;m.grid[r][c]=k.cell;r--;}
+    const fresh=r+1;
+    for(;r>=0;r--)m.grid[r][c]={t:luRand(),dy:-(fresh+0.6)*LU_CELL,pop:0};
+  }
+  m.phase="fall";
+}
+function stepLineup(m,now){
+  const dt=Math.min(50,now-m.last);m.last=now;
+  if(m.phase==="pop"&&now>=m.popUntil)luCollapse(m);
+  if(m.phase==="fall"){
+    let moving=false;
+    for(const row of m.grid)for(const cell of row)if(cell.dy<0){cell.dy=Math.min(0,cell.dy+dt*.9);moving=true;}
+    if(!moving)luResolve(m,now);
+  }
+  if(mode!=="mini")return;
+  if(now>=m.end&&m.phase==="idle")endMini(m.signed>=LU_GOAL,m.signed+" of "+LU_GOAL+" tenants signed."+(m.signed>=LU_GOAL?"":" The rest are still arguing about the carpet."));
+  else if(now>=m.end+1500)endMini(m.signed>=LU_GOAL,m.signed+" of "+LU_GOAL+" tenants signed.");
+}
+function clickLineup(m,at,now){
+  if(m.phase!=="idle"||now>=m.end)return;
+  const cell=luCell(at);if(!cell){m.sel=null;return;}
+  if(!m.sel){m.sel=cell;sound("deflect");return;}
+  if(m.sel.r===cell.r&&m.sel.c===cell.c){m.sel=null;return;}
+  if(Math.abs(m.sel.r-cell.r)+Math.abs(m.sel.c-cell.c)!==1){m.sel=cell;sound("deflect");return;}
+  const a=m.sel;m.sel=null;m.lastMove=now;
+  luSwap(m.grid,a,cell);
+  if(!luMatches(m.grid).size){luSwap(m.grid,a,cell);m.nope={a,b:cell,at:now};sound("miss");return;}
+  m.chain=0;luResolve(m,now);
+}
+function drawLuTenant(t,x,y,s){
+  const T=LU_TENANTS[t];
+  g.save();g.translate(x,y);g.scale(s,s);
+  oval(0,25,24,6,"#00000026");
+  g.fillStyle=T.shirt;g.beginPath();g.ellipse(0,26,22,15,0,Math.PI,0);g.fill();rect(-22,24,44,6,T.shirt);
+  poly([[-6,12],[6,12],[0,20]],"#fff6");
+  if(T.hair==="bob")oval(0,-6,19,19,T.hairC);
+  if(T.hair==="curls")for(let i=0;i<7;i++)oval(Math.cos(i*.9)*13,-10+Math.sin(i*.9)*9,8,8,T.hairC);
+  if(T.hair==="bun")oval(0,-26,8,7,T.hairC);
+  oval(0,-2,16,17,T.skin);
+  if(T.hair==="bob"){g.fillStyle=T.hairC;g.beginPath();g.ellipse(0,-9,17,10,0,Math.PI,0);g.fill();}
+  if(T.hair==="bun"||T.hair==="crop"){g.fillStyle=T.hairC;g.beginPath();g.ellipse(0,-10,16,9,0,Math.PI,0);g.fill();}
+  if(T.hair==="bald"){oval(-15,-2,3,5,T.hairC);oval(15,-2,3,5,T.hairC);}
+  if(T.hair==="cap"){g.fillStyle=T.hairC;g.beginPath();g.ellipse(0,-10,17,11,0,Math.PI,0);g.fill();rect(0,-12,22,5,T.hairC,3);}
+  oval(-6,-3,2.2,2.6,"#2a2420");oval(6,-3,2.2,2.6,"#2a2420");
+  if(T.glasses){g.strokeStyle="#222";g.lineWidth=1.6;g.strokeRect(-10,-7,8,7);g.strokeRect(2,-7,8,7);line(-2,-4,2,-4,"#222",1.4);}
+  if(T.beard){g.fillStyle=T.hairC;g.beginPath();g.ellipse(0,7,12,8,0,0,Math.PI);g.fill();}
+  g.strokeStyle="#5d2b22";g.lineWidth=1.8;g.beginPath();g.arc(0,5,5,.15*Math.PI,.85*Math.PI);g.stroke();
+  g.restore();
+}
+function drawLineup(m,now){
+  rect(0,0,W,H,gradient(0,0,0,H,"#e9dfcb","#c9b394"));
+  text("TENANT LINE-UP",480,40,22,"#3a2f26","center",900);
+  text("swap two tenants side by side - three the same in a row signs their leases",480,64,13,"#5b4b3c","center",750);
+  rect(LU_X-12,LU_Y-12,LU_COLS*LU_CELL+24,LU_ROWS*LU_CELL+24,"#2f3d44",14);
+  for(let r=0;r<LU_ROWS;r++)for(let c=0;c<LU_COLS;c++)rect(LU_X+c*LU_CELL+3,LU_Y+r*LU_CELL+3,LU_CELL-6,LU_CELL-6,(r+c)%2?"#3c4d55":"#43565f",9);
+  g.save();g.beginPath();g.rect(LU_X-12,LU_Y-12,LU_COLS*LU_CELL+24,LU_ROWS*LU_CELL+24);g.clip();
+  for(let r=0;r<LU_ROWS;r++)for(let c=0;c<LU_COLS;c++){
+    const cell=m.grid[r][c];if(!cell)continue;
+    let x=LU_X+c*LU_CELL+32,y=LU_Y+r*LU_CELL+34+cell.dy,s=1;
+    if(m.nope&&now-m.nope.at<260&&((m.nope.a.r===r&&m.nope.a.c===c)||(m.nope.b.r===r&&m.nope.b.c===c)))x+=Math.sin((now-m.nope.at)/22)*4;
+    if(cell.pop){const k=clamp((now-cell.pop)/230,0,1);s=1+k*.35;g.save();g.globalAlpha=1-k;drawLuTenant(cell.t,x,y,s);g.restore();
+      g.save();g.globalAlpha=1-k;text("✓",x,y-20-k*14,20,"#27ae60","center",900);g.restore();continue;}
+    drawLuTenant(cell.t,x,y,s);
+  }
+  g.restore();
+  if(m.sel){const x=LU_X+m.sel.c*LU_CELL,y=LU_Y+m.sel.r*LU_CELL,p=reduce?0:Math.sin(now/120)*2;g.save();g.strokeStyle="#ffd36a";g.lineWidth=4;g.strokeRect(x+3-p,y+3-p,LU_CELL-6+2*p,LU_CELL-6+2*p);g.restore();}
+  const k=clamp(m.signed/LU_GOAL,0,1);
+  rect(LU_X,LU_Y+LU_ROWS*LU_CELL+22,LU_COLS*LU_CELL,16,"#00000033",8);rect(LU_X,LU_Y+LU_ROWS*LU_CELL+22,LU_COLS*LU_CELL*k,16,k>=1?"#27ae60":"#14abc4",8);
+  text(m.signed+" / "+LU_GOAL+" leases signed",480,LU_Y+LU_ROWS*LU_CELL+35,12,"#fff","center",900);
 }
 
 function tools(names){
@@ -1529,10 +1680,10 @@ function start(agency){
 function startWave(){
   const now=performance.now(),cash=game.cash;
   $("report").hidden=true;mode="rush";
-  game={drops:[],phone:null,entered:now,end:now+60000,issued:0,next:now,hits:0,cash,heat:0,chain:0,lastBop:-Infinity,used:new Set(),tumbles:[]};
+  game={drops:[],phone:null,entered:now,end:now+70000,issued:0,next:now,hits:0,cash,heat:0,chain:0,lastBop:-Infinity,used:new Set(),tumbles:[]};
   crowd=[];effects=[];papers=[];throws=[];returns=[];swing=null;hide();tools(normalTools);
   $("note").textContent=[
-    "Bop the crowd before they reach the desk. Three quick bops earn $30 extra.",
+    "Bop the crowd before they reach the desk. Three quick bops earn a streak bonus.",
     "The housemates are coming in groups. Watch out for their spokesperson.",
     "The angry owners are coming in hot. Keep reception clear.",
     "Keys, remotes and mystery fobs. Keep the queue moving.",
@@ -1594,7 +1745,8 @@ function inspectionReport(){
     $("note").textContent="";
     const jokes=inspectionJokes[roomIndex];
     const joke=jokes[inspectionWins[roomIndex]++%jokes.length];
-    overlay(joke,"Bond claim lodged: $"+game.bond+". It’s WineTime! 🍷",nextRush,nextRoom);
+    const fee=round5(game.bond*.35);game.cash+=fee;
+    overlay(joke,"Bond claim lodged: $"+game.bond+". Your fee: $"+fee+". It’s WineTime! 🍷",nextRush,nextRoom);
     sound("victory");
     return;
   }
@@ -1612,7 +1764,7 @@ function inspectionReport(){
 }
 function reveal(){
   const now=performance.now();
-  mode="reveal";game.entered=now;game.used=new Set();game.maxHp=bossOf().hp;game.hp=game.maxHp;game.health=5;game.attackAt=0;game.impact=-Infinity;game.stunUntil=0;game.bossHitAt=-Infinity;game.windup=false;game.blocks=0;
+  mode="reveal";game.entered=now;game.used=new Set();game.maxHp=bossOf().hp;game.hp=game.maxHp;game.health=BOSS_DESK;game.attackAt=0;game.impact=-Infinity;game.stunUntil=0;game.bossHitAt=-Infinity;game.windup=false;game.blocks=0;
   crowd=snackSpots.map((_,i)=>puppet(game.issued+i,"line",i===1));
   game.introChomp=-1;
   hide();$("note").textContent=bossOf().note;
@@ -1640,8 +1792,8 @@ function waveTimeout(){
 }
 function incoming(now){
   const p=bossPos(now), lane=[254,447,663,788][game.attacks++%4];
-  papers.push({x:p.x,y:p.y+29,to:lane,start:now,end:now+1450,kind:(game.attacks-1)%3});
-  game.windup=false;game.attackAt=now;game.next=now+Math.max(710,1280-(game.maxHp-game.hp)*31);sound("throw");
+  papers.push({x:p.x,y:p.y+29,to:lane,start:now,end:now+1250,kind:(game.attacks-1)%3});
+  game.windup=false;game.attackAt=now;game.next=now+Math.max(560,1150-(game.maxHp-game.hp)*22);sound("throw");
 }
 function sheet(p,now){
   const t=clamp((now-p.start)/(p.end-p.start),0,1);
@@ -1649,7 +1801,7 @@ function sheet(p,now){
 }
 function damage(points,now,message){
   game.bossHitAt=now;game.hp=Math.max(0,game.hp-points);bubbleEffect(490,161,message,now);sound(message==="SQUEAK!"?"bop":"impact");
-  if(!game.hp){mode="bossDown";game.clearedAt=now;game.cash+=200;papers=[];throws=[];returns=[];tools(null);$("note").textContent=bossOf().exit;sound("scream");setTimeout(()=>{sound("stomp");sound("victory");},650);}
+  if(!game.hp){mode="bossDown";game.clearedAt=now;game.cash+=300;papers=[];throws=[];returns=[];tools(null);$("note").textContent=bossOf().exit;sound("scream");setTimeout(()=>{sound("stomp");sound("victory");},650);}
 }
 function boost(index,now=performance.now()){
   if(!["rush","boss"].includes(mode)||game.used.has(index))return;
@@ -1685,8 +1837,8 @@ function step(now){
           delete p.pickup;
           return true;
         }
-        game.tumbles.push({p,q:p.pickup,at:now});game.cash+=10;
-        bubbleEffect(p.pickup.x,p.pickup.y,"BOING! +$10",now);sound("bop");return false;
+        const bb=Math.max(5,round5(bopPay()/2));game.tumbles.push({p,q:p.pickup,at:now});game.cash+=bb;
+        bubbleEffect(p.pickup.x,p.pickup.y,"BOING! +$"+bb,now);sound("bop");return false;
       });
     }
     for(const p of crowd)if(!p.pickup)p.age+=dt*(game.wineUntil>now?.47:1)*(p.angry?.76:1);
@@ -1893,7 +2045,7 @@ function frame(now){
   if(mode==="rush")setHud(waveNames[wave]+" · "+Math.min(game.hits,waveGoals[wave])+"/"+waveGoals[wave]+" bops · "+Math.max(0,Math.ceil((game.end-now)/1000))+"s · RTA "+game.heat+"/5");
   if(mode==="mini")setHud(miniHud(now));
   if(mode==="inspect")setHud(room().name+" · "+seen.size+"/"+inspectionGoal()+" found · "+Math.max(0,Math.ceil((game.end-now)/1000))+"s");
-  if(mode==="boss"||mode==="reveal")setHud("Boss · "+bossOf().short+" "+game.hp+"/"+game.maxHp+" · Desk "+game.health+"/5");
+  if(mode==="boss"||mode==="reveal")setHud("Boss · "+bossOf().short+" "+game.hp+"/"+game.maxHp+" · Desk "+game.health+"/"+BOSS_DESK);
   requestAnimationFrame(frame);
 }
 function pointer(event){
@@ -1940,7 +2092,7 @@ function click(at,now){
       const q0=sheet(paper,now);returns.push({kind:paper.kind,x:q0.x,y:q0.y,r:q0.r,start:now,end:now+380});   // it flies straight back at them
       game.bopImpact={...at,at:now,combo:false};shake(now,5,120);
       if(game.blocks>=3){
-        game.blocks=0;game.stunUntil=now+1900;game.next=Math.max(game.next,game.stunUntil+350);
+        game.blocks=0;game.stunUntil=now+1600;game.next=Math.max(game.next,game.stunUntil+350);
         papers=[];bubbleEffect(at.x,at.y,"THREE IN A ROW! STUNNED - BOP AWAY",now);sound("deflect");sound("victory");
       }else{
         bubbleEffect(at.x,at.y,["RETURN TO SENDER!","HOME RUN!","DENIED!"][paper.kind]+" "+game.blocks+"/3",now);sound("deflect");
@@ -1966,20 +2118,21 @@ function click(at,now){
       p.hp--;game.hits++;
       game.chain=now-game.lastBop<=1950?game.chain+1:1;game.lastBop=now;
       const bonus=game.chain%3===0;
-      if(bonus)game.cash+=30;
+      const streakPay=round5(bopPay()*1.5);
+      if(bonus)game.cash+=streakPay;
       game.bopImpact={...at,at:now,combo:bonus};shake(now,p.angry?(p.hp>0?5:10):3,p.angry?160:80);
       sound(bonus?"combo":"bop",p);
       if(p.hp>0){
         bubbleEffect(q.x,q.y,p.hp+" BOP"+(p.hp===1?"":"S")+" LEFT",now);
       }else{
         crowd=crowd.filter(a=>a!==p);
-        game.cash+=p.angry||p.owner?40:20;
+        const bp=bopPay()*(p.angry||p.owner?2:1);game.cash+=bp;
         game.tumbles.push({p,q,at:now,direction:q.x<490?-1:1});
         if(Math.random()<(p.angry?.5:.16))addDrop(q,now);
-        const result=p.angry?"ANGRY BOP! +$40":p.owner?"OWNER BOP! +$40":"BOP! +$20";
+        const result=(p.angry?"ANGRY BOP!":p.owner?"OWNER BOP!":"BOP!")+" +$"+bp;
         bubbleEffect(q.x,q.y,result,now);
       }
-      if(bonus)bubbleEffect(490,114,game.chain+"-BOP STREAK +$30",now);
+      if(bonus)bubbleEffect(490,114,game.chain+"-BOP STREAK +$"+streakPay,now);
       if(game.hits>=waveGoals[wave]&&p.hp===0)waveComplete();
       return;
     }
