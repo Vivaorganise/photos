@@ -765,7 +765,7 @@ function drawSwallow(b,now){
     else if(run===0)text(["ANYONE HERE?","QUICK QUESTION!","I HAVE KEYS!"][i],qx,qy-52,13,"#3e5652","center",800);
   }
 }
-function bubbleEffect(x,y,s,now){effects.push({x,y,s,end:now+680});}
+function bubbleEffect(x,y,s,now){effects.push({x,y,s,end:now+800});}
 let audioReady;
 function unlockAudio(){
   const Audio=window.AudioContext||window.webkitAudioContext;
@@ -960,7 +960,7 @@ function clickExtras(at,now){
    Rush bops are worth less on the long waves, bonus rounds are scaled by MINI_K, inspections pay a fee on the bond claim. */
 const round5=v=>Math.round(v/5)*5;
 const bopPay=()=>Math.max(10,round5(350/waveGoals[wave]));
-const MINI_K={keys:2.5,rent:.25,shred:.45,stack:3.5,leaks:.5,lineup:.35,openhome:1,qcat:1,stain:1};   // flood + leak rounds have no clock now
+const MINI_K={keys:2.5,rent:.25,shred:.45,stack:3.5,leaks:.5,lineup:.7,openhome:1,qcat:1,stain:1};   // flood + leak rounds have no clock now
 const pay=(m,v)=>Math.max(5,round5(v*(MINI_K[m.type]||1)));
 /* =====================================================================
    BONUS ROUNDS between inspections
@@ -1677,20 +1677,26 @@ function luResolve(m,now){
   const any=[...hit][0].split(",").map(Number);
   bubbleEffect(LU_X+any[1]*LU_CELL+LU_CELL/2,LU_Y+any[0]*LU_CELL,special+(m.chain>1?"CHAIN ×2! ":"")+n+" SIGNED +$"+v,now);
   luChainNow=m.chain;sound(special?"perfect":"luMatch");
+  if(special||m.chain>1)luCoins(m,LU_X+any[1]*LU_CELL+LU_CELL/2,LU_Y+any[0]*LU_CELL+LU_CELL/2,special?18:6+m.chain*3,now);
   luLevelCheck(m,now);
   m.meter=Math.min(100,(m.meter||0)+n*(m.chain>1?1.5:1));
   m.phase="pop";m.popUntil=now+(special?320:230);
+}
+function luCoins(m,x,y,n,now){   // 8 Dec 6:30pm (Richie: "it was almost like playing the pokies") - a burst of gold coins
+  m.coins=m.coins||[];if(m.coins.length>160)return;
+  for(let i=0;i<n;i++){const a=-Math.PI/2+(Math.random()-.5)*2.4,v=.25+Math.random()*.35;m.coins.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,at:now,spin:Math.random()*6});}
 }
 function luLevelCheck(m,now){
   while(m.levelSigned>=luTarget(m)){
     m.levelSigned-=luTarget(m);m.level++;m.end+=15000;m.goldP=Math.min(.12,.04*(m.level-1));
     m.levelUpAt=now;bubbleEffect(W/2,LU_Y+40,"LEVEL "+m.level+"! +15 SECONDS"+(m.level===2?" · GOLDEN KEYS ARE IN":""),now);sound("win");
+    for(let k=0;k<5;k++)luCoins(m,LU_X+LU_COLS*LU_CELL*(k+.5)/5,LU_Y-20,8,now);
   }
 }
 function luCleanup(m,now){   // 8 Dec: the combo meter is full - Viva clears the whole waiting room
   m.meter=0;stat("cleanups");let n=0;
   for(const row of m.grid)for(const cell of row){cell.pop=now;n++;}
-  const v=pay(m,n*5);m.score+=v;m.signed+=n;m.levelSigned+=n;m.washAt=now;
+  const v=pay(m,n*5);m.score+=v;m.signed+=n;m.levelSigned+=n;m.washAt=now;for(let k=0;k<6;k++)luCoins(m,LU_X+LU_COLS*LU_CELL*(k+.5)/6,LU_Y+LU_ROWS*LU_CELL/2,10,now);
   bubbleEffect(W/2,LU_Y+LU_ROWS*LU_CELL/2,"VIVA CLEAN-UP! EVERYONE SIGNED +$"+v,now);sound("honk");setTimeout(()=>sound("win"),250);
   luLevelCheck(m,now);
   m.phase="pop";m.popUntil=now+650;m.chain=0;
@@ -1814,6 +1820,10 @@ function drawLineup(m,now){
   const k=clamp(m.levelSigned/luTarget(m),0,1);
   rect(LU_X,LU_Y+LU_ROWS*LU_CELL+14,LU_COLS*LU_CELL,16,"#00000033",8);rect(LU_X,LU_Y+LU_ROWS*LU_CELL+14,LU_COLS*LU_CELL*k,16,m.levelUpAt&&now-m.levelUpAt<900?"#f1c40f":"#14abc4",8);
   text("Level "+m.level+" · "+m.levelSigned+" / "+luTarget(m)+" to the next level",W/2,LU_Y+LU_ROWS*LU_CELL+27,12,"#fff","center",900);
+  if(m.coins&&m.coins.length){m.coins=m.coins.filter(c=>now-c.at<1100);
+    for(const c of m.coins){const t=now-c.at,x=c.x+c.vx*t,y=c.y+c.vy*t+.0009*t*t,sq=Math.abs(Math.cos(c.spin+t/90));
+      g.save();g.globalAlpha=t>800?(1100-t)/300:1;g.translate(x,y);g.scale(.35+.65*sq,1);oval(0,0,9,9,"#f1c40f");oval(0,0,6.5,6.5,"#f7dc6f");
+      if(sq>.5)text("$",0,4,10,"#b7950b","center",900);g.restore();}}
   drawMeter(W-206,12,192,22,m.meter||0,now,"VIVA CLEAN-UP","CLEAN-UP COMING!");
   if(m.washAt&&now-m.washAt<900)drawWash(now,m.washAt);
 }
@@ -2512,8 +2522,9 @@ function renderScene(now){
   }
   effects=effects.filter(e=>e.end>now);
   for(const e of effects){
-    const x=clamp(e.x,100,W-100),y=Math.max(25,e.y-(680-e.end+now)*.05);
-    rect(x-98,y-19,196,25,"#fff3db",6);text(e.s,x,y,15,"#2c6256","center",900);
+    g.font="900 15px system-ui";const w=Math.min(W-16,Math.max(120,g.measureText(e.s).width+24));   // bubbles fit their words (as in the trial)
+    const x=clamp(e.x,w/2+8,W-w/2-8),y=Math.max(25,e.y-(800-e.end+now)*.05);
+    rect(x-w/2,y-19,w,25,"#fff3db",6);text(e.s,x,y,15,"#2c6256","center",900);
   }
 }
 function setHud(value){
