@@ -1582,11 +1582,11 @@ async function lbCall(params){
   try{
     const r=await fetch(LB+"?"+new URLSearchParams(params),{credentials:"omit"});
     const out=await r.json();
-    if(out&&Array.isArray(out.rows))lbMerge(out.rows);
+    if(out&&Array.isArray(out.rows))lbMerge(out.rows,out.removed);
     return out;
   }catch{return null;}
 }
-function lbMerge(rows){
+function lbMerge(rows,removed){
   lbServer=new Map();
   for(const r of rows){
     const key=String(r.name).toLowerCase();lbServer.set(key,r);
@@ -1600,6 +1600,8 @@ function lbMerge(rows){
   // unless this browser has a score it still has to send (pending). Before this, every browser that had seen
   // a name sent it back up, so a deleted agency kept coming back.
   if(rows.length<100)agencyData.scores=agencyData.scores.filter(row=>row.pending||lbServer.has(row.name.toLowerCase()));
+  // 8 Dec: names Viva has removed and blocked on the leaderboard (x: entries) go from this browser's copy too, even unsent ones
+  if(Array.isArray(removed)&&removed.length){const gone=new Set(removed.map(n=>String(n).toLowerCase()));agencyData.scores=agencyData.scores.filter(row=>!gone.has(row.name.toLowerCase()));}
   saveAgencies();
   if(mode==="intro"&&!$("agencyLobby").hidden)renderRanks();
 }
