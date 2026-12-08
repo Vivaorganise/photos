@@ -989,7 +989,7 @@ const MINI_INFO={
   stack:{title:"Stack the keys",copy:"A key tag swings across the top. Tap to drop it on the pile - whatever hangs over the edge gets chopped off. Line it up perfectly to keep it wide. Stack ten to clear the level.",hud:"Stack the keys"},
   shred:{title:"Shred day",copy:"The junk is flying in. Swipe across it to shred it - the more in one swipe, the better. Don’t shred anything with a gold star: the signed lease, the bond form or the rent. 45 seconds, three lives.",hud:"Shred day"},
   lineup:{title:"Tenant line-up",copy:"The waiting room’s a mess - punks, blokes in beer hats, a very proper gent, granny, the tradie and the goldfish on the lease. Swipe a tenant into the one beside them (or tap one, then the other) to swap. Three the same in a row signs their leases - and everyone of that kind touching them (diagonals too) signs as well. Four clears the whole line; five clears every one of them. If you pause, a move lights up. Each level adds 10 seconds, and from level 2 golden keys turn up - match one and everyone around it signs too. Reach level 2 to pass.",hud:"Tenant line-up"},
-  stain:{title:"Find the leak",copy:"Water’s coming through the ceiling. Tap the stain that’s live - darker, wet, the ceiling sagging, drops falling - before it drips on the carpet. Your moisture meter tells you if you got it. Quick finds in a row build a streak (×2, ×3). Later on, two leaks at once. No clock: three drips on the carpet and you’re done. Find 8 to pass.",hud:"Find the leak"},
+  stain:{title:"Find the leak",copy:"Water’s coming through the ceiling. Tap the stain that’s live - darker, wet, the ceiling sagging, drops falling - before it drips on the carpet. Your moisture meter tells you if you got it. Quick finds in a row build a streak (×2, ×3). Later on, two leaks at once. One minute - three drips on the carpet and you’re out. Find 8 to pass.",hud:"Find the leak"},
   leaks:{title:"Burst pipe Friday",copy:"No clock - the leaks just keep coming, faster and faster, until the house is full. Tap a leak to fix it; big red BURSTS take two taps. How long can you hold out? Last 40 seconds to pass. Tap the Viva ute to fix every leak at once - it comes back every 25 seconds.",hud:"Burst pipes"}
 };
 let miniNext=null;
@@ -1031,7 +1031,7 @@ function miniHud(now){
   if(m.type==="stack")return "Stack the keys · "+(m.stack.length-1)+" stacked · $"+m.score;
   if(m.type==="shred")return "Shred day · "+m.sliced+" shredded · lives "+m.lives+" · $"+m.score+" · "+left+"s";
   if(m.type==="lineup")return "Tenant line-up · level "+m.level+" · "+m.signed+" signed · $"+m.score+" · "+left+"s";
-  if(m.type==="stain")return "Find the leak · "+m.found+" found"+(m.best?" (best "+m.best+")":"")+" · drips left "+m.lives+(m.streak>=3?" · streak ×"+(m.streak>=6?3:2):"")+" · $"+m.score;
+  if(m.type==="stain")return "Find the leak · "+m.found+" found"+(m.best?" (best "+m.best+")":"")+" · drips left "+m.lives+(m.streak>=3?" · streak ×"+(m.streak>=6?3:2):"")+" · $"+m.score+" · "+left+"s";
   if(m.type==="leaks")return "Burst pipes · water "+Math.round(m.water)+"% · fixed "+m.fixed+" · held "+floodSecs(m,now)+"s"+(m.best?" (best "+m.best+"s)":"");
   return "";
 }
@@ -1420,8 +1420,9 @@ const LEAK_SPOTS=[[205,170],[300,170],[420,170],[560,170],[700,170],[790,170],[2
 const FLOOD_PASS=40;
 function floodBest(){try{return Number(localStorage.getItem("vivaFloodBest"))||0;}catch{return 0;}}
 function setupLeaks(m,now){m.leaks=[];m.water=0;m.fixed=0;m.next=now+700;m.van=true;m.vanBackAt=0;m.end=Infinity;m.best=floodBest();}
-function floodSecs(m,now){return Math.floor((now-m.start)/1000);}
+function floodSecs(m,now){return m.overflowAt?m.heldSecs:Math.floor((now-m.start)/1000);}
 function stepLeaks(m,now){
+  if(m.overflowAt&&now-m.overflowAt<2600)return;   // the house is overflowing - nothing else happens
   const el=(now-m.start)/1000;
   if(now>=m.next){const free=LEAK_SPOTS.filter(s=>!m.leaks.some(l=>l.x===s[0]&&l.y===s[1]));
     if(free.length){const s=free[Math.floor(Math.random()*free.length)],big=el>15&&Math.random()<Math.min(.45,.15+el/200);
@@ -1431,14 +1432,17 @@ function stepLeaks(m,now){
   const dt=Math.min(65,now-(m.last||now));m.last=now;
   const flow=m.leaks.reduce((a,l)=>a+(l.big?2:1),0);
   m.water=clamp(m.water+(flow?flow*dt*.0016*(1+el/35):-dt*.004),0,100);
-  if(m.water>=100){
-    const secs=floodSecs(m,now),bonus=pay(m,secs*6),won=secs>=FLOOD_PASS,best=Math.max(m.best,secs);m.score+=bonus;
+  if(m.water>=100&&!m.overflowAt){m.heldSecs=floodSecs(m,now);m.overflowAt=now;bubbleEffect(670,70,"SPLOOSH!",now);sound("impact");}
+  if(m.overflowAt){
+    if(now-m.overflowAt<2600)return;   // 9 Dec (Richie): the house fills right up and spouts out the chimney before it ends
+    const secs=m.heldSecs,bonus=pay(m,secs*6),won=secs>=FLOOD_PASS,best=Math.max(m.best,secs);m.score+=bonus;
     try{localStorage.setItem("vivaFloodBest",String(best));}catch{}
     endMini(won,"The house is full. You held out for "+secs+" seconds"+(secs>m.best&&m.best?" - a new best!":"")+" and fixed "+m.fixed+" leaks. Time bonus $"+bonus+". Your best: "+best+"s."+(won?"":" Last "+FLOOD_PASS+" seconds to pass."));
   }
 }
 function drawLeaks(m,now){
   rect(0,0,W,H,"#bfe3f2");
+  rect(652,32,38,50,"#9b5a43",2);rect(646,26,50,9,"#7a4433",2);   // chimney
   poly([[120,110],[480,20],[840,110]],"#8a4f3a");rect(140,110,680,390,"#f3ead8");
   for(const y of [110,280,500])line(140,y,820,y,"#8a7b66",8);
   line(480,110,480,500,"#8a7b66",5);
@@ -1449,7 +1453,7 @@ function drawLeaks(m,now){
   // fixtures
   rect(300,180,50,40,"#fff",6);rect(560,182,70,30,"#fff",10);rect(680,370,60,40,"#fff",4);rect(330,365,70,30,"#e8e8e8",4);
   // water
-  const wy=500-280*(m.water/100);
+  const wy=500-390*(m.water/100);   // 9 Dec: 100% = right up to the ceiling
   g.save();g.globalAlpha=.55;rect(140,wy,680,500-wy,"#3a8fd0");g.restore();
   for(let i=0;i<14;i++)oval(150+i*50+Math.sin(now/300+i)*8,wy,26,4,"#7fc3ef");
   // leaks (bursts are bigger, spray harder and take two taps)
@@ -1458,6 +1462,15 @@ function drawLeaks(m,now){
     for(let i=0;i<(l.big?12:8);i++){const a=-Math.PI/2+(i-(l.big?5.5:3.5))*.25+Math.sin(now/70+i)*.1,d=10+((age/6+i*11)%(40*k));oval(l.x+Math.cos(a)*d,l.y+Math.sin(a)*d+d*d*.012,3*k,4*k,"#2f88d0");}
     g.strokeStyle=l.big?"#ff1f1f":"#ff4a3a";g.lineWidth=l.big?5:3;g.beginPath();g.arc(l.x,l.y,(l.big?24:18)+Math.sin(now/90)*3,0,7);g.stroke();
     if(l.big)text(l.hp>1?"BURST ×2":"1 MORE",l.x,l.y+(l.y<200?44:-30),11,"#fff","center",900);
+  }
+  if(m.overflowAt){   // 9 Dec: the roof fills and the water spouts out the chimney
+    const t=now-m.overflowAt,k=clamp(t/700,0,1),ry=110-90*k;
+    g.save();g.beginPath();g.moveTo(120,110);g.lineTo(480,20);g.lineTo(840,110);g.closePath();g.clip();g.globalAlpha=.6;rect(120,ry,720,110-ry,"#3a8fd0");g.restore();
+    if(t>500){const n=Math.min(40,Math.floor((t-500)/25));
+      for(let i=0;i<n;i++){const age=((t-500-i*25)%900)/900,dir=(i%2?1:-1)*(.3+((i*37)%10)/14);
+        oval(671+dir*age*160,26-260*age+380*age*age,5,7,"#2f88d0");}
+      g.save();g.globalAlpha=.85;oval(671,22,16+Math.sin(now/60)*3,8,"#7fc3ef");g.restore();}
+    if(t>1200)text("THE HOUSE IS FULL!",480,300,34,"#ffffff","center",900);
   }
   // the Viva ute (comes back every 25 s)
   const uy=548,us=.55;
@@ -1516,6 +1529,7 @@ function drawVivaVan(x,y,now){   // 8 Dec (Richie: "Could the Viva truck look a 
   g.restore();
 }
 function clickLeaks(m,at,now){
+  if(m.overflowAt)return;
   if(m.van&&(!m.vanIn||now-m.vanIn>900)&&at.x<150&&at.y>440){m.van=false;m.vanGone=now;m.vanBackAt=now+25000;m.fixed+=m.leaks.length;if(m.leaks.length)m.score+=pay(m,m.leaks.length*10);m.leaks=[];m.water=Math.max(0,m.water-15);bubbleEffect(240,420,"VIVA’S HERE! ALL LEAKS FIXED",now);sound("honk");return;}
   const l=m.leaks.find(l=>Math.hypot(at.x-l.x,at.y-l.y)<(l.big?36:30));
   if(!l){sound("miss");return;}
@@ -1527,7 +1541,7 @@ function clickLeaks(m,at,now){
 /* ---------- 6. Find the leak (8 Dec, Richie's pick) - one stain on the ceiling is the live leak; tap it before it drips ---------- */
 const STAIN_FIX=[[240,150],[720,150],[240,420],[720,420],[480,285]];   // downlights and the smoke alarm
 function stainBest(){try{return Number(localStorage.getItem("vivaStainBest"))||0;}catch{return 0;}}
-function setupStain(m,now){m.round=0;m.found=0;m.lives=3;m.drips=[];m.falls=[];m.pauseUntil=0;m.streak=0;m.end=Infinity;m.best=stainBest();stainRound(m,now);}
+function setupStain(m,now){m.round=0;m.found=0;m.lives=3;m.drips=[];m.falls=[];m.pauseUntil=0;m.streak=0;m.end=now+60000;m.best=stainBest();stainRound(m,now);}   // 9 Dec: 60 s clock (Richie: "goes for too long")
 function stainEnd(m,msg){const best=Math.max(m.best,m.found);try{localStorage.setItem("vivaStainBest",String(best));}catch{}
   endMini(m.found>=8,msg+" Your best: "+best+"."+(m.found>=8?"":" Find 8 to pass."));}
 function stainRound(m,now){
@@ -1538,10 +1552,10 @@ function stainRound(m,now){
     if(spots.some(o=>Math.hypot(o.x-x,o.y-y)<115)||STAIN_FIX.some(([fx,fy])=>Math.hypot(fx-x,fy-y)<70))continue;
     spots.push({x,y,r:24+Math.random()*16,seed:Math.floor(Math.random()*1e6),tone:Math.random()});
   }
-  const two=m.round>=6&&Math.random()<Math.min(.7,.2+(m.round-6)*.08)&&spots.length>3;   // later: two leaks at once
+  const two=m.round>=5&&Math.random()<Math.min(.7,.25+(m.round-5)*.1)&&spots.length>3;   // later: two leaks at once
   const order=spots.map((_,i)=>i).sort(()=>Math.random()-.5);
   m.liveSet=new Set(order.slice(0,two?2:1));m.live=order[0];m.spots=spots;m.wrong=new Set();m.got=new Set();
-  m.roundAt=now;m.window=Math.max(m.round>=16?1000:1700,5400-m.round*240-(m.round>=16?(m.round-15)*120:0))+(two?900:0);m.dripAt=now+m.window;
+  m.roundAt=now;m.window=Math.max(1300,4600-m.round*300)+(two?800:0);m.dripAt=now+m.window;
 }
 function stepStain(m,now){
   if(m.pauseUntil){if(now>=m.pauseUntil){m.pauseUntil=0;stainRound(m,now);}}
@@ -1555,6 +1569,7 @@ function stepStain(m,now){
       if(grow>.3&&Math.random()<.0025*(1+grow*3)*(m.dt||16))m.falls.push({x:sp.x,y:sp.y+sp.r*.3,at:now});}
   }
   m.dt=Math.min(50,now-(m.lastStep||now));m.lastStep=now;
+  if(now>=m.end&&mode==="mini")stainEnd(m,"Time's up! You found "+m.found+" leak"+(m.found===1?"":"s")+".");
 }
 function clickStain(m,at,now){
   if(m.pauseUntil||now>=m.end)return;
@@ -1563,7 +1578,7 @@ function clickStain(m,at,now){
   if(m.liveSet.has(hit.i)&&!m.got.has(hit.i)){
     const left=clamp((m.dripAt-now)/m.window,0,1);
     m.streak=left>.45?m.streak+1:0;const mult=m.streak>=6?3:m.streak>=3?2:1;
-    const v=pay(m,(10+Math.round(left*10))*mult);m.score+=v;m.found++;m.got.add(hit.i);
+    const v=pay(m,(4+Math.round(left*4))*mult);m.score+=v;m.found++;m.got.add(hit.i);
     m.fixed={...hit.sp,at:now};m.missed=null;
     bubbleEffect(hit.sp.x,hit.sp.y-44,"METER: "+(92+Math.floor(Math.random()*8))+"% WET! +$"+v+(mult>1?" · STREAK ×"+mult:""),now);sound(mult>1?"combo":"camera");
     if(m.got.size>=m.liveSet.size)m.pauseUntil=now+550;else bubbleEffect(W/2,60,"ONE MORE LEAK UP THERE!",now);
