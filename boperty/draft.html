@@ -1671,7 +1671,7 @@ function luResolve(m,now){
   bubbleEffect(LU_X+any[1]*LU_CELL+LU_CELL/2,LU_Y+any[0]*LU_CELL,special+(m.chain>1?"CHAIN ×2! ":"")+n+" SIGNED +$"+v,now);
   sound(special||m.chain>1?"combo":"coin");
   luLevelCheck(m,now);
-  m.meter=Math.min(100,(m.meter||0)+n*2*(m.chain>1?2:1));
+  m.meter=Math.min(100,(m.meter||0)+n*(m.chain>1?1.5:1));
   m.phase="pop";m.popUntil=now+(special?320:230);
 }
 function luLevelCheck(m,now){
@@ -1683,7 +1683,7 @@ function luLevelCheck(m,now){
 function luCleanup(m,now){   // 8 Dec: the combo meter is full - Viva clears the whole waiting room
   m.meter=0;stat("cleanups");let n=0;
   for(const row of m.grid)for(const cell of row){cell.pop=now;n++;}
-  const v=pay(m,n*10);m.score+=v;m.signed+=n;m.levelSigned+=n;m.washAt=now;
+  const v=pay(m,n*5);m.score+=v;m.signed+=n;m.levelSigned+=n;m.washAt=now;
   bubbleEffect(W/2,LU_Y+LU_ROWS*LU_CELL/2,"VIVA CLEAN-UP! EVERYONE SIGNED +$"+v,now);sound("honk");
   luLevelCheck(m,now);
   m.phase="pop";m.popUntil=now+650;m.chain=0;
@@ -2059,7 +2059,8 @@ function start(agency,daily=false){
     overlay("Today’s challenge",dailyBlurb()+" Most fees wins today’s board.","Start",startWave);
     return;
   }
-  startWave();
+  mode="interlude";tools(null);$("hud").textContent=waveNames[0];$("note").textContent="";   // a Start button first, so a sideways phone can go full screen before play
+  overlay("Friday rush",waveGoals[0]+" bops to clear reception. Bop the tenants before they reach the desk.","Start shift",startWave);
 }
 function dailyBlurb(){const d=dailyRun||dailyPlan(brisDay());return "Three levels, the same for everyone today: "+waveNames[d.wave]+(BOSSES[d.wave]?" (with the "+BOSSES[d.wave].short.toLowerCase()+" boss)":"")+", then "+MINI_INFO[d.minis[0]].title+" and "+MINI_INFO[d.minis[1]].title+".";}
 function startWave(){
@@ -2643,15 +2644,20 @@ if(document.fullscreenEnabled&&document.querySelector("main").requestFullscreen)
      doesn't push them back in until the phone has been turned upright and sideways again. */
   const sideways=matchMedia("(max-height:520px) and (orientation:landscape)");
   let autoFs=false,autoFsAsked=false;
-  document.addEventListener("pointerdown",()=>{
-    if(!sideways.matches||autoFsAsked||document.fullscreenElement)return;
+  /* 8 Dec 6pm (Richie: Chrome's "swipe to exit full screen" notice "stops gameplay at the bottom of the screen"): full screen now
+     only starts from a Start / Next level button, never mid-level, and the level waits 3 seconds while Chrome's notice shows. */
+  window.vivaFsBeforeStart=run=>{
+    if(!sideways.matches||autoFsAsked||document.fullscreenElement){run();return;}
     autoFsAsked=true;
-    document.querySelector("main").requestFullscreen().then(()=>{autoFs=true;}).catch(()=>{});
-  },true);
+    document.querySelector("main").requestFullscreen().then(()=>{
+      autoFs=true;const go=$("go");go.disabled=true;let n=3;
+      const tick=()=>{if(n>0){go.textContent="Starting in "+n+"…";n--;setTimeout(tick,1000);}else{go.disabled=false;run();}};tick();
+    }).catch(()=>run());
+  };
   sideways.addEventListener("change",()=>{
     if(!sideways.matches){autoFsAsked=false;if(autoFs&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});autoFs=false;}
   });
 }
-showLobby();lbSync();$("go").onclick=()=>action();$("continue").onclick=nextRoom;
+showLobby();lbSync();$("go").onclick=()=>{if($("go").disabled)return;window.vivaFsBeforeStart?window.vivaFsBeforeStart(()=>action()):action();};$("continue").onclick=nextRoom;
 requestAnimationFrame(frame);
 </script></html>
