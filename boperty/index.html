@@ -28,6 +28,8 @@ footer{justify-content:center;background:#0E1E28}
 @media(max-width:520px){header{display:grid;grid-template-columns:1fr auto;grid-template-areas:'title mute' 'hud hud';gap:3px 8px}header h1{grid-area:title}#mute{grid-area:mute}#hud{grid-area:hud;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 #screenControls{display:flex;gap:5px;grid-area:mute}
 @media(max-height:520px) and (orientation:landscape){
+  #vivaSite{display:none}   /* 8 Dec (Richie): phone turned sideways - the game gets the whole screen */
+  header h1 small{display:none}
   header{display:flex;flex-wrap:nowrap;padding:2px 7px;gap:5px}
   header h1{font-size:16px;white-space:nowrap}#hud{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #screenControls{flex:none}header button,footer button{padding:4px 6px;font-size:11px}
@@ -2171,6 +2173,19 @@ if(document.fullscreenEnabled&&document.querySelector("main").requestFullscreen)
   };
   document.addEventListener("fullscreenchange",()=>{
     full.textContent=document.fullscreenElement?"Exit full screen":"Full screen";
+  });
+  /* 8 Dec (Richie): a phone turned sideways goes full screen on the first tap (browsers only allow it after a tap),
+     and comes out again when the phone is turned back upright. Once someone leaves full screen themselves, it
+     doesn't push them back in until the phone has been turned upright and sideways again. */
+  const sideways=matchMedia("(max-height:520px) and (orientation:landscape)");
+  let autoFs=false,autoFsAsked=false;
+  document.addEventListener("pointerdown",()=>{
+    if(!sideways.matches||autoFsAsked||document.fullscreenElement)return;
+    autoFsAsked=true;
+    document.querySelector("main").requestFullscreen().then(()=>{autoFs=true;}).catch(()=>{});
+  },true);
+  sideways.addEventListener("change",()=>{
+    if(!sideways.matches){autoFsAsked=false;if(autoFs&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});autoFs=false;}
   });
 }
 showLobby();lbSync();$("go").onclick=()=>action();$("continue").onclick=nextRoom;
