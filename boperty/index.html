@@ -988,7 +988,7 @@ const MINI_INFO={
   rent:{title:"Rent day",copy:"It’s rent day. Slide the trust account tin left and right to catch the payments - coins, rent and bonds. Dodge the arrears notices and the cockroaches. Five in a row doubles up. 45 seconds, three lives.",hud:"Rent day"},
   stack:{title:"Stack the keys",copy:"A key tag swings across the top. Tap to drop it on the pile - whatever hangs over the edge gets chopped off. Line it up perfectly to keep it wide. Stack ten to clear the level.",hud:"Stack the keys"},
   shred:{title:"Shred day",copy:"The junk is flying in. Swipe across it to shred it - the more in one swipe, the better. Don’t shred anything with a gold star: the signed lease, the bond form or the rent. 45 seconds, three lives.",hud:"Shred day"},
-  lineup:{title:"Tenant line-up",copy:"The waiting room’s a mess - punks, blokes in beer hats, a very proper gent, granny, the tradie and the goldfish on the lease. Swipe a tenant into the one beside them (or tap one, then the other) to swap. Three the same in a row signs their leases - and everyone of that kind touching them (diagonals too) signs as well. Four clears the whole line; five clears every one of them. Tenants that can make a match wiggle. Each level adds 10 seconds, and from level 2 golden keys turn up - match one and everyone around it signs too. Reach level 2 to pass.",hud:"Tenant line-up"},
+  lineup:{title:"Tenant line-up",copy:"The waiting room’s a mess - punks, blokes in beer hats, a very proper gent, granny, the tradie and the goldfish on the lease. Swipe a tenant into the one beside them (or tap one, then the other) to swap. Three the same in a row signs their leases - and everyone of that kind touching them (diagonals too) signs as well. Four clears the whole line; five clears every one of them. If you pause, a move lights up. Each level adds 10 seconds, and from level 2 golden keys turn up - match one and everyone around it signs too. Reach level 2 to pass.",hud:"Tenant line-up"},
   stain:{title:"Find the leak",copy:"Water’s coming through the ceiling. Tap the stain that’s live - darker, wet, the ceiling sagging, drops falling - before it drips on the carpet. Your moisture meter tells you if you got it. Quick finds in a row build a streak (×2, ×3). Later on, two leaks at once. No clock: three drips on the carpet and you’re done. Find 8 to pass.",hud:"Find the leak"},
   leaks:{title:"Burst pipe Friday",copy:"No clock - the leaks just keep coming, faster and faster, until the house is full. Tap a leak to fix it; big red BURSTS take two taps. How long can you hold out? Last 40 seconds to pass. Tap the Viva ute to fix every leak at once - it comes back every 25 seconds.",hud:"Burst pipes"}
 };
@@ -1740,7 +1740,7 @@ function stepLineup(m,now){
     for(const row of m.grid)for(const cell of row)if(cell.dy<0){cell.dy=Math.min(0,cell.dy+dt*1.7);moving=true;}
     if(!moving)luResolve(m,now);
   }
-  if(m.phase==="idle"&&!m.hintMove&&now-m.lastMove>2500)m.hintMove=luFindMove(m.grid);
+  if(m.phase==="idle"&&!m.hintMove&&now-m.lastMove>1500)m.hintMove=luFindMove(m.grid);
   if(mode!=="mini")return;
   if(!((now>=m.end&&m.phase==="idle")||now>=m.end+1500))return;
   let best=null;try{best=JSON.parse(localStorage.getItem("vivaLineupBest")||"null");}catch{}
@@ -1819,7 +1819,7 @@ function drawLuTenant(t,x,y,s){
 function drawLineup(m,now){
   rect(0,0,W,H,gradient(0,0,0,H,"#e9dfcb","#c9b394"));
   text("TENANT LINE-UP",W/2,LU_TITLE,20,"#3a2f26","center",900);
-  text("swipe to swap · match 3 · everyone touching them signs too · wiggling tenants can match",W/2,LU_TITLE+19,12,"#5b4b3c","center",750);
+  text("swipe to swap · match 3 · everyone touching them signs too · stuck? a move lights up",W/2,LU_TITLE+19,12,"#5b4b3c","center",750);
   rect(LU_X-12,LU_Y-12,LU_COLS*LU_CELL+24,LU_ROWS*LU_CELL+24,"#2f3d44",14);
   for(let r=0;r<LU_ROWS;r++)for(let c=0;c<LU_COLS;c++)rect(LU_X+c*LU_CELL+3,LU_Y+r*LU_CELL+3,LU_CELL-6,LU_CELL-6,"#3c4d55",9);
   const SC=LU_CELL/64;
@@ -1827,8 +1827,7 @@ function drawLineup(m,now){
   for(let r=0;r<LU_ROWS;r++)for(let c=0;c<LU_COLS;c++){
     const cell=m.grid[r][c];if(!cell)continue;
     let x=LU_X+c*LU_CELL+LU_CELL/2,y=LU_Y+r*LU_CELL+LU_CELL/2+cell.dy,s=SC;
-    if(!reduce&&!cell.pop&&m.phase==="idle"){y+=Math.sin(now/260+r*.8+c*1.3)*1.6*SC;   // v5: the waiting room is alive
-      if(now-m.lastMove>1000&&m.moveSet&&m.moveSet.has(r+","+c)){const w=Math.sin(now/90+r+c);x+=w*2.2*SC;s=SC*(1+.04*Math.abs(w));}}
+    // 9 Dec (Richie: "all the squares are moving, it only distorts gameplay"): the board stays still - no bob, no wiggle
     if(m.nope&&now-m.nope.at<260&&((m.nope.a.r===r&&m.nope.a.c===c)||(m.nope.b.r===r&&m.nope.b.c===c)))x+=Math.sin((now-m.nope.at)/22)*4;
     const tile=(a)=>{g.save();g.globalAlpha=a;rect(x-LU_CELL/2+4,y-LU_CELL/2+4,LU_CELL-8,LU_CELL-8,LU_TENANTS[cell.t].tile,10);g.restore();};
     if(cell.pop){const k=clamp((now-cell.pop)/230,0,1);s=SC*(1+k*.35);tile(1-k);g.save();g.globalAlpha=1-k;drawLuTenant(cell.t,x,y+4*SC,s);g.restore();
