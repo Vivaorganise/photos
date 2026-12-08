@@ -988,7 +988,7 @@ const MINI_INFO={
   rent:{title:"Rent day",copy:"It’s rent day. Slide the trust account tin left and right to catch the payments - coins, rent and bonds. Dodge the arrears notices and the cockroaches. Five in a row doubles up. 45 seconds, three lives.",hud:"Rent day"},
   stack:{title:"Stack the keys",copy:"A key tag swings across the top. Tap to drop it on the pile - whatever hangs over the edge gets chopped off. Line it up perfectly to keep it wide. Stack ten to clear the level.",hud:"Stack the keys"},
   shred:{title:"Shred day",copy:"The junk is flying in. Swipe across it to shred it - the more in one swipe, the better. Don’t shred anything with a gold star: the signed lease, the bond form or the rent. 45 seconds, three lives.",hud:"Shred day"},
-  lineup:{title:"Tenant line-up",copy:"The waiting room’s a mess - punks, blokes in beer hats, a very proper gent, granny, the tradie and the goldfish on the lease. Swipe a tenant into the one beside them (or tap one, then the other) to swap. Three the same in a row signs their leases; four clears the whole line; five clears every one of them. Each level adds 15 seconds, and from level 2 golden keys turn up - match one and everyone around it signs too. Reach level 2 to pass.",hud:"Tenant line-up"},
+  lineup:{title:"Tenant line-up",copy:"The waiting room’s a mess - punks, blokes in beer hats, a very proper gent, granny, the tradie and the goldfish on the lease. Swipe a tenant into the one beside them (or tap one, then the other) to swap. Three the same in a row signs their leases - and everyone of that kind touching them (diagonals too) signs as well. Four clears the whole line; five clears every one of them. Tenants that can make a match wiggle. Each level adds 10 seconds, and from level 2 golden keys turn up - match one and everyone around it signs too. Reach level 2 to pass.",hud:"Tenant line-up"},
   stain:{title:"Find the leak",copy:"Water’s coming through the ceiling. Tap the stain that’s live - darker, wet, the ceiling sagging, drops falling - before it drips on the carpet. Your moisture meter tells you if you got it. Quick finds in a row build a streak (×2, ×3). Later on, two leaks at once. No clock: three drips on the carpet and you’re done. Find 8 to pass.",hud:"Find the leak"},
   leaks:{title:"Burst pipe Friday",copy:"No clock - the leaks just keep coming, faster and faster, until the house is full. Tap a leak to fix it; big red BURSTS take two taps. How long can you hold out? Last 40 seconds to pass. Tap the Viva ute to fix every leak at once - it comes back every 25 seconds.",hud:"Burst pipes"}
 };
@@ -1611,7 +1611,25 @@ const LU_TENANTS=[   // 8 Dec (Richie): funny, distinctive tenants on their own 
   {name:"punk",tile:"#ff8fc0"},{name:"beer",tile:"#ffb347"},{name:"gent",tile:"#ffe45c"},
   {name:"granny",tile:"#8cc8ff"},{name:"tradie",tile:"#86e08c"},{name:"fish",tile:"#c6a2ff"}
 ];
-function luRand(){return Math.floor(Math.random()*LU_TENANTS.length);}
+/* v5 (8 Dec 10:30pm): which tenants are in play - 4 to start (lots of matches), a 5th from level 3, all 6 from level 5 */
+const LU_SETS=[[0,1,3,5],[0,1,2,3,5],[0,1,2,3,4,5]];
+function luTypes(m){return LU_SETS[!m||m.level<3?0:m.level<5?1:2];}
+function luRand(m){const ts=luTypes(m);return ts[Math.floor(Math.random()*ts.length)];}
+function luAllMoves(gr){   // every swap that makes a match, with how many it would sign
+  const out=[];
+  for(let r=0;r<LU_ROWS;r++)for(let c=0;c<LU_COLS;c++)for(const [dr,dc] of [[0,1],[1,0]]){
+    const r2=r+dr,c2=c+dc;if(r2>=LU_ROWS||c2>=LU_COLS||gr[r][c].t===gr[r2][c2].t)continue;
+    luSwap(gr,{r,c},{r:r2,c:c2});const hit=luMatches(gr);luSwap(gr,{r,c},{r:r2,c:c2});
+    if(hit.size)out.push({a:{r,c},b:{r:r2,c:c2},n:hit.size});
+  }
+  return out;
+}
+function luGroup(gr,hit){   // v5: everyone touching a signed tenant of the same kind signs too - diagonals included
+  for(const key of [...hit]){const [r,c]=key.split(",").map(Number),t=gr[r][c].t;   // one ring: the same kind directly touching the match
+    for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const r2=r+dr,c2=c+dc;
+      if((dr||dc)&&r2>=0&&c2>=0&&r2<LU_ROWS&&c2<LU_COLS&&gr[r2][c2].t===t)hit.add(r2+","+c2);}}
+  return hit;
+}
 function luMatches(gr){
   const hit=new Set();
   for(let r=0;r<LU_ROWS;r++){let run=1;for(let c=1;c<=LU_COLS;c++){const same=c<LU_COLS&&gr[r][c]&&gr[r][c-1]&&gr[r][c].t===gr[r][c-1].t;if(same)run++;else{if(run>=3)for(let k=c-run;k<c;k++)hit.add(r+","+k);run=1;}}}
@@ -1625,13 +1643,7 @@ function luRuns(gr){
   return runs;
 }
 function luSwap(gr,a,b){const t=gr[a.r][a.c];gr[a.r][a.c]=gr[b.r][b.c];gr[b.r][b.c]=t;}
-function luFindMove(gr){
-  for(let r=0;r<LU_ROWS;r++)for(let c=0;c<LU_COLS;c++)for(const [dr,dc] of [[0,1],[1,0]]){
-    const r2=r+dr,c2=c+dc;if(r2>=LU_ROWS||c2>=LU_COLS)continue;
-    luSwap(gr,{r,c},{r:r2,c:c2});const ok=luMatches(gr).size>0;luSwap(gr,{r,c},{r:r2,c:c2});if(ok)return [{r,c},{r:r2,c:c2}];
-  }
-  return null;
-}
+function luFindMove(gr){const mv=luAllMoves(gr).sort((a,b)=>b.n-a.n)[0];return mv?[mv.a,mv.b]:null;}
 function luHasMove(gr){
   for(let r=0;r<LU_ROWS;r++)for(let c=0;c<LU_COLS;c++)for(const [dr,dc] of [[0,1],[1,0]]){
     const r2=r+dr,c2=c+dc;if(r2>=LU_ROWS||c2>=LU_COLS)continue;
@@ -1639,24 +1651,28 @@ function luHasMove(gr){
   }
   return false;
 }
-function luFresh(){
-  let gr;
+function luFresh(m){   // v5: a board with lots of moves on it (at least 10) and nothing already matched
+  let gr,tries=0;
   do{
     gr=[];for(let r=0;r<LU_ROWS;r++){gr.push([]);for(let c=0;c<LU_COLS;c++){let t;
-      do{t=luRand();}while((c>=2&&gr[r][c-1].t===t&&gr[r][c-2].t===t)||(r>=2&&gr[r-1][c].t===t&&gr[r-2][c].t===t));
+      do{t=luRand(m);}while((c>=2&&gr[r][c-1].t===t&&gr[r][c-2].t===t)||(r>=2&&gr[r-1][c].t===t&&gr[r-2][c].t===t));
       gr[r].push({t,dy:0,pop:0});}}
-  }while(!luHasMove(gr));
+  }while(luAllMoves(gr).length<10&&++tries<60);
   return gr;
 }
-function setupLineup(m,now){m.hintMove=null;m.level=1;m.levelSigned=0;m.goldP=0;m.levelUpAt=0;m.grid=luFresh();m.sel=null;m.signed=0;m.phase="idle";m.chain=0;m.last=now;m.nope=null;m.hint=0;m.lastMove=now;}
+const LU_MIN_MOVES=6;
+function setupLineup(m,now){m.hintMove=null;m.level=1;m.levelSigned=0;m.goldP=0;m.levelUpAt=0;m.grid=luFresh(m);m.sel=null;m.moves=luAllMoves(m.grid);m.signed=0;m.phase="idle";m.chain=0;m.last=now;m.nope=null;m.hint=0;m.lastMove=now;}
 function luCell(at){const c=Math.floor((at.x-LU_X)/LU_CELL),r=Math.floor((at.y-LU_Y)/LU_CELL);return c>=0&&c<LU_COLS&&r>=0&&r<LU_ROWS?{r,c}:null;}
-function luTarget(m){return 15+15*m.level+5*m.level*m.level;}   // 35, 65, 105, 155, 215 ... leases per level
+function luTarget(m){return 60+40*m.level+20*m.level*m.level;}   // v5: 120, 200, 320, 480 ... (groups and cascades sign lots at once)
 function luResolve(m,now){
   const runs=luRuns(m.grid);
   if(!runs.length){
     m.phase="idle";m.chain=0;m.lastMove=now;m.hintMove=null;
     if(m.meter>=100&&mode==="mini"&&now<m.end){luCleanup(m,now);return;}
-    if(!luHasMove(m.grid)){m.grid=luFresh();bubbleEffect(W/2,LU_Y+190,"NO MOVES - NEW LOT OF TENANTS",now);}
+    m.moves=luAllMoves(m.grid);
+    if(m.moves.length<LU_MIN_MOVES){   // v5: never leave the player hunting - deal a fresh lot that drops in
+      m.grid=luFresh(m);for(let r=0;r<LU_ROWS;r++)for(const cell of m.grid[r])cell.dy=-(LU_ROWS-r+1.5)*LU_CELL;
+      m.phase="fall";bubbleEffect(W/2,LU_Y+LU_ROWS*LU_CELL/2,"FRESH LOT OF TENANTS!",now);sound("flip");}
     return;
   }
   m.chain++;
@@ -1667,20 +1683,22 @@ function luResolve(m,now){
     else if(run.len===4){special=special||"FOUR IN A ROW! WHOLE LINE SIGNED! ";
       if(run.dir==="row")for(let c=0;c<LU_COLS;c++)hit.add(run.r+","+c);else for(let r=0;r<LU_ROWS;r++)hit.add(r+","+run.c);}
   }
+  luGroup(m.grid,hit);   // v5: the whole touching group signs
   const queue=[...hit];   // golden keys: everyone around a matched golden key signs too (and keys set off keys)
   while(queue.length){const [r,c]=queue.pop().split(",").map(Number);if(!m.grid[r][c].gold)continue;
     special=special||"GOLDEN KEY! ";
     for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const r2=r+dr,c2=c+dc,k=r2+","+c2;if(r2<0||c2<0||r2>=LU_ROWS||c2>=LU_COLS||hit.has(k))continue;hit.add(k);queue.push(k);}}
   const n=hit.size;
-  const v=pay(m,n*10*(m.chain>1?2:1));m.score+=v;m.signed+=n;m.levelSigned+=n;
+  const v=Math.max(1,Math.round(n*.3*(m.chain>1?1.5:1)));/* v5: paid by the tenant, no $5 minimum */m.score+=v;m.signed+=n;m.levelSigned+=n;
+  if(!special&&n>=8)special=n>=14?"MEGA GROUP! ":"BIG GROUP! ";
   for(const key of hit){const [r,c]=key.split(",").map(Number);m.grid[r][c].pop=now;}
   const any=[...hit][0].split(",").map(Number);
-  bubbleEffect(LU_X+any[1]*LU_CELL+LU_CELL/2,LU_Y+any[0]*LU_CELL,special+(m.chain>1?"CHAIN ×2! ":"")+n+" SIGNED +$"+v,now);
+  bubbleEffect(LU_X+any[1]*LU_CELL+LU_CELL/2,LU_Y+any[0]*LU_CELL,special+(m.chain>1?"CHAIN ×"+m.chain+"! ":"")+n+" SIGNED +$"+v,now);
   luChainNow=m.chain;sound(special?"perfect":"luMatch");
   if(special||m.chain>1)luCoins(m,LU_X+any[1]*LU_CELL+LU_CELL/2,LU_Y+any[0]*LU_CELL+LU_CELL/2,special?18:6+m.chain*3,now);
   luLevelCheck(m,now);
-  m.meter=Math.min(100,(m.meter||0)+n*(m.chain>1?1.5:1));
-  m.phase="pop";m.popUntil=now+(special?320:230);
+  m.meter=Math.min(100,(m.meter||0)+n*.25*(m.chain>1?1.5:1));
+  m.phase="pop";m.popUntil=now+(special?240:170);
 }
 function luCoins(m,x,y,n,now){   // 8 Dec 6:30pm (Richie: "it was almost like playing the pokies") - a burst of gold coins
   m.coins=m.coins||[];if(m.coins.length>160)return;
@@ -1688,15 +1706,15 @@ function luCoins(m,x,y,n,now){   // 8 Dec 6:30pm (Richie: "it was almost like pl
 }
 function luLevelCheck(m,now){
   while(m.levelSigned>=luTarget(m)){
-    m.levelSigned-=luTarget(m);m.level++;m.end+=15000;m.goldP=Math.min(.12,.04*(m.level-1));
-    m.levelUpAt=now;bubbleEffect(W/2,LU_Y+40,"LEVEL "+m.level+"! +15 SECONDS"+(m.level===2?" · GOLDEN KEYS ARE IN":""),now);sound("win");
+    m.levelSigned-=luTarget(m);m.level++;m.end+=10000;m.goldP=Math.min(.12,.04*(m.level-1));
+    m.levelUpAt=now;bubbleEffect(W/2,LU_Y+40,"LEVEL "+m.level+"! +10 SECONDS"+(m.level===2?" · GOLDEN KEYS ARE IN":m.level===3?" · NEW TENANT MOVED IN":m.level===5?" · THE TRADIE'S HERE":""),now);sound("win");
     for(let k=0;k<5;k++)luCoins(m,LU_X+LU_COLS*LU_CELL*(k+.5)/5,LU_Y-20,8,now);
   }
 }
 function luCleanup(m,now){   // 8 Dec: the combo meter is full - Viva clears the whole waiting room
   m.meter=0;stat("cleanups");let n=0;
   for(const row of m.grid)for(const cell of row){cell.pop=now;n++;}
-  const v=pay(m,n*5);m.score+=v;m.signed+=n;m.levelSigned+=n;m.washAt=now;for(let k=0;k<6;k++)luCoins(m,LU_X+LU_COLS*LU_CELL*(k+.5)/6,LU_Y+LU_ROWS*LU_CELL/2,10,now);
+  const v=pay(m,n*2);m.score+=v;m.signed+=n;m.levelSigned+=n;m.washAt=now;for(let k=0;k<6;k++)luCoins(m,LU_X+LU_COLS*LU_CELL*(k+.5)/6,LU_Y+LU_ROWS*LU_CELL/2,10,now);
   bubbleEffect(W/2,LU_Y+LU_ROWS*LU_CELL/2,"VIVA CLEAN-UP! EVERYONE SIGNED +$"+v,now);sound("honk");setTimeout(()=>sound("win"),250);
   luLevelCheck(m,now);
   m.phase="pop";m.popUntil=now+650;m.chain=0;
@@ -1707,7 +1725,10 @@ function luCollapse(m){
     let r=LU_ROWS-1;
     for(const k of keep){k.cell.dy-=(r-k.from)*LU_CELL;m.grid[r][c]=k.cell;r--;}
     const fresh=r+1;
-    for(;r>=0;r--)m.grid[r][c]={t:luRand(),dy:-(fresh+0.6)*LU_CELL,pop:0,gold:Math.random()<(m.goldP||0)};
+    for(;r>=0;r--){const below=m.grid[r+1]&&m.grid[r+1][c],side=m.grid[r][c-1]&&!m.grid[r][c-1].pop?m.grid[r][c-1]:null,roll=Math.random();
+      let t=m.chain<=1&&below&&roll<.2?below.t:m.chain<=1&&side&&roll<.3?side.t:luRand(m);   // v5: after your move, new tenants often match their neighbours
+      if(m.chain>=2){let g=0;while(g++<8&&((below&&t===below.t)||(side&&t===side.t)))t=luRand(m);}   // ...but later refills settle, so a cascade always ends
+      m.grid[r][c]={t,dy:-(fresh+0.6)*LU_CELL,pop:0,gold:Math.random()<(m.goldP||0)};}
   }
   m.phase="fall";
 }
@@ -1716,10 +1737,10 @@ function stepLineup(m,now){
   if(m.phase==="pop"&&now>=m.popUntil)luCollapse(m);
   if(m.phase==="fall"){
     let moving=false;
-    for(const row of m.grid)for(const cell of row)if(cell.dy<0){cell.dy=Math.min(0,cell.dy+dt*.9);moving=true;}
+    for(const row of m.grid)for(const cell of row)if(cell.dy<0){cell.dy=Math.min(0,cell.dy+dt*1.7);moving=true;}
     if(!moving)luResolve(m,now);
   }
-  if(m.phase==="idle"&&!m.hintMove&&now-m.lastMove>3000)m.hintMove=luFindMove(m.grid);
+  if(m.phase==="idle"&&!m.hintMove&&now-m.lastMove>2500)m.hintMove=luFindMove(m.grid);
   if(mode!=="mini")return;
   if(!((now>=m.end&&m.phase==="idle")||now>=m.end+1500))return;
   let best=null;try{best=JSON.parse(localStorage.getItem("vivaLineupBest")||"null");}catch{}
@@ -1798,7 +1819,7 @@ function drawLuTenant(t,x,y,s){
 function drawLineup(m,now){
   rect(0,0,W,H,gradient(0,0,0,H,"#e9dfcb","#c9b394"));
   text("TENANT LINE-UP",W/2,LU_TITLE,20,"#3a2f26","center",900);
-  text("swipe to swap · 3 in a row signs · 4 clears the line · 5 clears them all",W/2,LU_TITLE+19,12,"#5b4b3c","center",750);
+  text("swipe to swap · match 3 · everyone touching them signs too · wiggling tenants can match",W/2,LU_TITLE+19,12,"#5b4b3c","center",750);
   rect(LU_X-12,LU_Y-12,LU_COLS*LU_CELL+24,LU_ROWS*LU_CELL+24,"#2f3d44",14);
   for(let r=0;r<LU_ROWS;r++)for(let c=0;c<LU_COLS;c++)rect(LU_X+c*LU_CELL+3,LU_Y+r*LU_CELL+3,LU_CELL-6,LU_CELL-6,"#3c4d55",9);
   const SC=LU_CELL/64;
@@ -1806,6 +1827,8 @@ function drawLineup(m,now){
   for(let r=0;r<LU_ROWS;r++)for(let c=0;c<LU_COLS;c++){
     const cell=m.grid[r][c];if(!cell)continue;
     let x=LU_X+c*LU_CELL+LU_CELL/2,y=LU_Y+r*LU_CELL+LU_CELL/2+cell.dy,s=SC;
+    if(!reduce&&!cell.pop&&m.phase==="idle"){y+=Math.sin(now/260+r*.8+c*1.3)*1.6*SC;   // v5: the waiting room is alive
+      if(now-m.lastMove>1000&&m.moveSet&&m.moveSet.has(r+","+c)){const w=Math.sin(now/90+r+c);x+=w*2.2*SC;s=SC*(1+.04*Math.abs(w));}}
     if(m.nope&&now-m.nope.at<260&&((m.nope.a.r===r&&m.nope.a.c===c)||(m.nope.b.r===r&&m.nope.b.c===c)))x+=Math.sin((now-m.nope.at)/22)*4;
     const tile=(a)=>{g.save();g.globalAlpha=a;rect(x-LU_CELL/2+4,y-LU_CELL/2+4,LU_CELL-8,LU_CELL-8,LU_TENANTS[cell.t].tile,10);g.restore();};
     if(cell.pop){const k=clamp((now-cell.pop)/230,0,1);s=SC*(1+k*.35);tile(1-k);g.save();g.globalAlpha=1-k;drawLuTenant(cell.t,x,y+4*SC,s);g.restore();
@@ -1815,6 +1838,7 @@ function drawLineup(m,now){
       g.save();g.translate(x+LU_CELL*.28,y-LU_CELL*.3);g.rotate(-.5);oval(-7,0,6,6,"#f1c40f");oval(-7,0,2.5,2.5,"#fff7d1");rect(-2,-2,14,4,"#f1c40f",1);rect(8,1,3,4,"#f1c40f");g.restore();}
   }
   g.restore();
+  if(m.phase==="idle"&&m.moves&&m.movesFor!==m.moves){m.movesFor=m.moves;m.moveSet=new Set();for(const mv of m.moves){m.moveSet.add(mv.a.r+","+mv.a.c);m.moveSet.add(mv.b.r+","+mv.b.c);}}
   if(m.hintMove&&m.phase==="idle"){const p=.5+.5*Math.sin(now/180);g.save();g.strokeStyle="rgba(255,255,255,"+(.35+.6*p)+")";g.lineWidth=5;for(const h of m.hintMove)g.strokeRect(LU_X+h.c*LU_CELL+5,LU_Y+h.r*LU_CELL+5,LU_CELL-10,LU_CELL-10);g.restore();}
   if(m.sel){const x=LU_X+m.sel.c*LU_CELL,y=LU_Y+m.sel.r*LU_CELL,p=reduce?0:Math.sin(now/120)*2;g.save();g.strokeStyle="#ffd36a";g.lineWidth=4;g.strokeRect(x+3-p,y+3-p,LU_CELL-6+2*p,LU_CELL-6+2*p);g.restore();}
   const k=clamp(m.levelSigned/luTarget(m),0,1);
