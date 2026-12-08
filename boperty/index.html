@@ -97,8 +97,9 @@ const owners=[
 ];
 let inspSlot="A", playRooms=[0,2];
 const inspectionGoal=()=>inspSlot==="A"?8:10;
-const waveGoals=[18,22,26,30,34,38];   // longer rushes - more bops to clear reception (8 Dec: +2 each, 70 s)
-const waveNames=["Friday rush","Share-house rush","Angry owners","Key-return chaos","Quote chasers","Last-minute stampede"];
+const waveGoals=[24,34,44];   // 8 Dec: three longer bop levels (75 / 90 / 100 s) instead of six
+const WAVE_TIME=[75000,90000,100000];
+const waveNames=["Friday rush","Share house & angry owners","Last-minute stampede"];   // 8 Dec: three bop levels, each mixing crowds in phases
 const officeRushes={
   3:{batch:2,interval:1160,lines:["There’s a key missing. Probably the garage one.","Can I leave the keys with the café next door?","Which one of these twelve keys is for the back door?"]},
   4:{batch:3,interval:1350,lines:["Just checking if you saw my other six emails.","The owner wants one more quote. Again.","Can the plumber come yesterday?"]},
@@ -503,43 +504,52 @@ function puppet(id,kind="line",owner=false){
     lane:[-168,131,-58,194,53,-112][id%6],dodge:id>5&&id%3===0,
     words:(owner?owners:tenant)[Math.floor(id/2)%5].split(" ")};
 }
+function waveStyle(hits){   // which crowd is in: level 1 = Friday rush; level 2 = share house, then the angry owners; level 3 = keys, quote chasers, then the stampede
+  const goal=waveGoals[wave];
+  if(wave===0)return 0;
+  if(wave===1)return hits<goal*.45?1:2;
+  return hits<goal/3?3:hits<goal*2/3?4:5;
+}
+const STYLE_BANNER={2:"HERE COME THE ANGRY OWNERS!",4:"QUOTE CHASERS INCOMING!",5:"LAST-MINUTE STAMPEDE!"};
 function spawn(now){
+  const st=waveStyle(game.hits);
+  if(st!==game.style){game.style=st;if(STYLE_BANNER[st]){bubbleEffect(480,150,STYLE_BANNER[st],now);sound("thunder");}}
   const order=["line","plant","line","cup","ceiling","drawer","line","fan","line","line"];
-  const extra=officeRushes[wave];
-  const count=wave===1&&game.issued%4===1?3:wave===2&&game.issued%3===1?2:
+  const extra=officeRushes[st];
+  const count=st===1&&game.issued%4===1?3:st===2&&game.issued%3===1?2:
     extra&&game.issued%4===1?extra.batch:1;
   for(let i=0;i<count;i++){
     const id=game.issued++;
-    const wanted=wave?(i===0&&id%5===4?"fan":"line"):order[id%order.length];
-    const p=puppet(id,wanted!=="line"&&crowd.some(other=>other.kind===wanted)?"line":wanted,!wave&&id>=4&&id%2===0);
-    if(wave===1){
+    const wanted=st?(i===0&&id%5===4?"fan":"line"):order[id%order.length];
+    const p=puppet(id,wanted!=="line"&&crowd.some(other=>other.kind===wanted)?"line":wanted,!st&&id>=4&&id%2===0);
+    if(st===1){
       p.housemate=true;p.words=housemates[id%housemates.length].split(" ");
       p.lane=count>1?[-177,112,211][i]:p.lane;
       p.age=count>1?80+i*260:0;
       p.span+=850;
     }
-    if(wave===2){
+    if(st===2){
       p.owner=true;p.words=angryOwners[id%angryOwners.length].split(" ");
       p.age=count===2?180+i*380:0;p.lane=count===2?[-176,194][i]:p.lane;p.span+=400;
     }
     if(extra){
-      p.owner=wave===4||(wave===5&&id%2===0);
+      p.owner=st===4||(st===5&&id%2===0);
       p.words=extra.lines[id%extra.lines.length].split(" ");
       if(count>1){p.lane=[-188,164,-61][i];p.age=200+i*390;}
       p.span+=350;
     }
-    p.angry=wave>0&&id%[0,6,5,4,3,3][wave]===1;
+    p.angry=st>0&&id%[0,6,5,4,3,3][st]===1;
     p.hp=p.angry?3:1;
-    p.span=Math.max(2250,p.span-wave*170);
+    p.span=Math.max(2250,p.span-st*170);
     if(p.angry){
-      const interval=[0,6,5,4,3,3][wave];
-      p.look=(Math.floor(id/interval)+wave-1)%cast.length;
+      const interval=[0,6,5,4,3,3][st];
+      p.look=(Math.floor(id/interval)+st-1)%cast.length;
       p.owner=false;p.housemate=false;p.kind="line";
       p.dodge=false;p.words=tenant[id%tenant.length].split(" ");
     }
     crowd.push(p);if(i===0)chatter(p);
   }
-  game.next=now+Math.max(480,(extra?.interval??(wave?1410:1250))-wave*65-game.issued*24);
+  game.next=now+Math.max(480,(extra?.interval??(st?1410:1250))-st*65-game.issued*18);
 }
 function bat(now){
   const use=swing&&now-swing.at<175;
@@ -858,11 +868,11 @@ function playSound(event,who){
    BOSSES - one per boss wave, each with their own throws
    ===================================================================== */
 const BOSSES={   // 8 Dec (Richie): fewer bosses, but harder - two of them, more hit points, quicker throws
-  2:{key:"investor",name:"THE INVESTOR · 14 PROPERTIES",short:"Investor",hp:30,shout:"“WHO APPROVED THIS INVOICE?”",note:"“I’ve got a guy who’d do it for half.”",throws:["QUOTES","INVOICE","GOLF BALL"],shapes:[0,0,3],exit:"The investor has gone to get a fourth quote."},
-  5:{key:"bodycorp",name:"BODY CORPORATE CHAIR",short:"Body corp",hp:38,shout:"“THAT’S A BREACH OF BYLAW 4.2!”",note:"“The committee has CONCERNS.”",throws:["BYLAWS","PARKING NOTICE","MINUTES"],shapes:[0,0,0],exit:"The committee will discuss it at the next AGM."}
+  1:{key:"investor",name:"THE INVESTOR · 14 PROPERTIES",short:"Investor",hp:30,shout:"“WHO APPROVED THIS INVOICE?”",note:"“I’ve got a guy who’d do it for half.”",throws:["QUOTES","INVOICE","GOLF BALL"],shapes:[0,0,3],exit:"The investor has gone to get a fourth quote."},
+  2:{key:"bodycorp",name:"BODY CORPORATE CHAIR",short:"Body corp",hp:38,shout:"“THAT’S A BREACH OF BYLAW 4.2!”",note:"“The committee has CONCERNS.”",throws:["BYLAWS","PARKING NOTICE","MINUTES"],shapes:[0,0,0],exit:"The committee will discuss it at the next AGM."}
 };
 const BOSS_DESK=4;
-const bossOf=()=>BOSSES[wave]||BOSSES[5];
+const bossOf=()=>BOSSES[wave]||BOSSES[2];
 function drawPaperShape(shape,label,r){
   if(shape===0){rect(-r,-r*.65,r*2,r*1.3,"#fff4d6",2);
     if(r>14&&label){g.save();g.scale(r/26,r/26);text(label.slice(0,9),0,-4,9,"#a33","center",900);g.restore();}
@@ -941,7 +951,7 @@ const pay=(m,v)=>Math.max(5,round5(v*(MINI_K[m.type]||1)));
    BONUS ROUNDS between inspections
    ===================================================================== */
 // What follows each rush (and its boss). Only two exit inspections now; the rest are quick levels.
-const SCHEDULE=[["insp:A","keys"],["stack"],["rent","lineup"],["insp:B","shred"],["leaks"],[]];   // 8 Dec: + Tenant line-up (match three)   // A and B are two different rooms picked at random each shift
+const SCHEDULE=[["insp:A","keys","stack"],["rent","lineup","insp:B"],["shred","leaks"]];   // 8 Dec: three bop levels   // 8 Dec: + Tenant line-up (match three)   // A and B are two different rooms picked at random each shift
 const STAGES=[];SCHEDULE.forEach((l,k)=>{STAGES.push("wave:"+k);l.forEach(x=>STAGES.push(x.startsWith("insp")?x:"mini:"+x));});
 const TOTAL_LEVELS=STAGES.length;
 function levelNo(kind,k){return STAGES.indexOf(kind==="mini"?"mini:"+k:kind+":"+k)+1;}
@@ -1414,11 +1424,28 @@ function drawLeaks(m,now){
     g.strokeStyle="#ff4a3a";g.lineWidth=3;g.beginPath();g.arc(l.x,l.y,18+Math.sin(now/90)*3,0,7);g.stroke();
   }
   // the van
-  if(m.van){rect(10,450,110,50,"#e8f2ea",8);logo(16,456,70,38);rect(88,462,26,30,"#e8f2ea",4);oval(32,502,10,10,"#29343a");oval(96,502,10,10,"#29343a");text("TAP ME",65,440,12,"#145a6b","center",900);}
+  if(m.van){const b=reduce?0:Math.sin(now/160)*1.5;drawVivaVan(6,432+b,now);const p=.6+.4*Math.sin(now/220);g.save();g.globalAlpha=p;rect(26,404,88,22,"#ff5a36",11);text("TAP ME!",70,420,13,"#fff","center",900);g.restore();}
+  else if(m.vanGone&&now-m.vanGone<1600){const t=(now-m.vanGone)/1600;drawVivaVan(6+t*t*1000,432,now);}
   rect(330,512,300,34,"#1a252ce5",8);text("Water: "+Math.round(m.water)+"%",480,535,16,m.water>70?"#ff8a80":"#f2d9a9","center",900);
 }
+function drawVivaVan(x,y,now){   // 8 Dec (Richie: "Could the Viva truck look a bit better?") - a proper white Viva van, 130 x 80
+  g.save();g.translate(x,y);
+  oval(66,78,62,5,"#00000030");                                           // shadow
+  for(let i=0;i<4;i++)line(10+i*24,4,10+i*24,10,"#8a9399",2);line(4,4,96,4,"#9aa4aa",3);line(4,8,96,8,"#9aa4aa",2);   // roof rack + ladder
+  rect(2,10,100,58,"#f7f9fa",8);                                          // cargo body
+  g.fillStyle="#eef2f4";g.beginPath();g.moveTo(100,18);g.lineTo(116,20);g.quadraticCurveTo(126,34,128,46);g.lineTo(128,64);g.quadraticCurveTo(128,68,124,68);g.lineTo(100,68);g.closePath();g.fill();   // cab
+  g.fillStyle="#9fd3ea";g.beginPath();g.moveTo(104,23);g.lineTo(115,24);g.quadraticCurveTo(122,34,124,42);g.lineTo(104,42);g.closePath();g.fill();   // windscreen / window
+  line(102,44,102,66,"#c9d1d6",1.5);rect(108,48,8,3,"#9aa4aa",1.5);          // door line + handle
+  rect(2,46,126,9,"#14abc4");rect(2,55,126,3,"#0B6E91");                    // Viva stripe
+  text("PLUMBING · GAS · HOT WATER",56,53.5,7,"#ffffff","center",900);
+  logo(10,14,60,30);                                                       // logo on the side
+  rect(124,50,5,6,"#ffd36a",2);rect(123,61,7,6,"#3a4248",2);                // headlight + bumper
+  rect(122,26,5,7,"#3a4248",2);                                            // mirror
+  for(const wx of [28,104]){oval(wx,68,11,11,"#222a2e");oval(wx,68,5,5,"#c9d1d6");g.save();g.translate(wx,68);g.rotate(now/150);rect(-1,-4,2,8,"#7f8a90");g.restore();}   // wheels
+  g.restore();
+}
 function clickLeaks(m,at,now){
-  if(m.van&&at.x<125&&at.y>440){m.van=false;m.fixed+=m.leaks.length;if(m.leaks.length)m.score+=pay(m,m.leaks.length*10);m.leaks=[];m.water=Math.max(0,m.water-15);bubbleEffect(240,420,"VIVA’S HERE! ALL LEAKS FIXED",now);sound("honk");return;}
+  if(m.van&&at.x<140&&at.y>400){m.van=false;m.vanGone=now;m.fixed+=m.leaks.length;if(m.leaks.length)m.score+=pay(m,m.leaks.length*10);m.leaks=[];m.water=Math.max(0,m.water-15);bubbleEffect(240,420,"VIVA’S HERE! ALL LEAKS FIXED",now);sound("honk");return;}
   const l=m.leaks.find(l=>Math.hypot(at.x-l.x,at.y-l.y)<30);
   if(!l){sound("miss");return;}
   m.leaks=m.leaks.filter(x=>x!==l);m.fixed++;const lv=pay(m,10);m.score+=lv;bubbleEffect(l.x,l.y-30,"FIXED +$"+lv,now);sound("deflect");shake(now,3,80);
@@ -1768,15 +1795,12 @@ function start(agency){
 function startWave(){
   const now=performance.now(),cash=game.cash;
   $("report").hidden=true;mode="rush";
-  game={drops:[],phone:null,entered:now,end:now+70000,issued:0,next:now,hits:0,cash,heat:0,chain:0,lastBop:-Infinity,used:new Set(),tumbles:[]};
+  game={drops:[],phone:null,entered:now,end:now+WAVE_TIME[wave],style:waveStyle(0),issued:0,next:now,hits:0,cash,heat:0,chain:0,lastBop:-Infinity,used:new Set(),tumbles:[]};
   crowd=[];effects=[];papers=[];throws=[];returns=[];swing=null;hide();tools(normalTools);
   $("note").textContent=[
     "Bop the crowd before they reach the desk. Three quick bops earn a streak bonus.",
-    "The housemates are coming in groups. Watch out for their spokesperson.",
-    "The angry owners are coming in hot. Keep reception clear.",
-    "Keys, remotes and mystery fobs. Keep the queue moving.",
-    "The quote chasers come three at a time.",
-    "One last stampede between you and knock-off."
+    "The housemates come in groups - then the angry owners turn up.",
+    "Keys, then the quote chasers, then one last stampede before knock-off."
   ][wave];
   spawn(now);
   if(wave===0)game.next=now+920;
@@ -1791,8 +1815,8 @@ function waveBrief(index){
   wave=index;mode="interlude";$("report").hidden=true;tools(null);
   $("hud").textContent=waveNames[wave];
   $("note").textContent="Three quick bops earn a fee bonus.";
-  const title=wave===1?"Here comes the share house!":wave===2?"Here come the angry owners!":waveNames[wave];
-  overlay(title,waveGoals[wave]+" bops to clear reception. Red-eyed tenants take three hits.","Open reception",startWave);
+  const title=wave===1?"Here comes the share house - and the owners!":wave===2?"The last-minute stampede!":waveNames[wave];
+  overlay(title,waveGoals[wave]+" bops to clear reception. The crowd changes as you go. Red-eyed tenants take three hits.","Open reception",startWave);
 }
 function inspectionReady(){
   const scenario=room();
