@@ -151,7 +151,7 @@ const cast=[
   {hair:"crop",shade:"#a7a29d",build:1.26,skin:1},
   {hair:"bob",shade:"#786964",build:1.13,skin:1,glasses:true}
 ];
-const normalTools=["1 · Coffee: +8s","2 · Wine: slow-mo","3 · Viva foam bumper"];
+const normalTools=["1 · Coffee: +8s","2 · Wine: slow-mo","3 · Viva bumper ute"];
 const bossTools=["1 · Throw coffee cup","2 · Throw pens","3 · Throw legislation"];
 let mode="intro", action, crowd=[], effects=[], papers=[], throws=[], returns=[], audio, mute=false;
 let shakeUntil=0, shakeAmp=0;
@@ -953,7 +953,7 @@ function clickExtras(at,now){
    Rush bops are worth less on the long waves, bonus rounds are scaled by MINI_K, inspections pay a fee on the bond claim. */
 const round5=v=>Math.round(v/5)*5;
 const bopPay=()=>Math.max(10,round5(350/waveGoals[wave]));
-const MINI_K={keys:2.5,rent:.25,shred:.45,stack:3.5,leaks:1,lineup:.35,openhome:1,qcat:1,stain:2};
+const MINI_K={keys:2.5,rent:.25,shred:.45,stack:3.5,leaks:.5,lineup:.35,openhome:1,qcat:1,stain:1};   // flood + leak rounds have no clock now
 const pay=(m,v)=>Math.max(5,round5(v*(MINI_K[m.type]||1)));
 /* =====================================================================
    BONUS ROUNDS between inspections
@@ -982,8 +982,8 @@ const MINI_INFO={
   stack:{title:"Stack the keys",copy:"A key tag swings across the top. Tap to drop it on the pile - whatever hangs over the edge gets chopped off. Line it up perfectly to keep it wide. Stack ten to clear the level.",hud:"Stack the keys"},
   shred:{title:"Shred day",copy:"The junk is flying in. Swipe across it to shred it - the more in one swipe, the better. Don’t shred anything with a gold star: the signed lease, the bond form or the rent. 45 seconds, three lives.",hud:"Shred day"},
   lineup:{title:"Tenant line-up",copy:"The waiting room’s a mess - punks, blokes in beer hats, a very proper gent, granny, the tradie and the goldfish on the lease. Tap a tenant, then the one beside them to swap. Three the same in a row signs their leases; four clears the whole line; five clears every one of them. Each level adds 15 seconds, and from level 2 golden keys turn up - match one and everyone around it signs too. Reach level 2 to pass.",hud:"Tenant line-up"},
-  stain:{title:"Find the leak",copy:"Water’s coming through the ceiling. One stain is the live leak - it’s darker, wet, and getting bigger, with a drip forming. Tap it before it drips on the carpet. Old dry stains waste your time. Find 8 to pass. 45 seconds - three drips and you’re out.",hud:"Find the leak"},
-  leaks:{title:"Burst pipe Friday",copy:"A tenant reports a leak. Then another. Tap each leak to fix it before the water rises - it rises fast. Hold on for 45 seconds. Tap the Viva van once to clear the lot.",hud:"Burst pipes"}
+  stain:{title:"Find the leak",copy:"Water’s coming through the ceiling. Tap the stain that’s live - darker, wet, the ceiling sagging, drops falling - before it drips on the carpet. Your moisture meter tells you if you got it. Quick finds in a row build a streak (×2, ×3). Later on, two leaks at once. No clock: three drips on the carpet and you’re done. Find 8 to pass.",hud:"Find the leak"},
+  leaks:{title:"Burst pipe Friday",copy:"No clock - the leaks just keep coming, faster and faster, until the house is full. Tap a leak to fix it; big red BURSTS take two taps. How long can you hold out? Last 40 seconds to pass. Tap the Viva ute to fix every leak at once - it comes back every 25 seconds.",hud:"Burst pipes"}
 };
 let miniNext=null;
 function miniBrief(type,next,after){
@@ -1024,8 +1024,8 @@ function miniHud(now){
   if(m.type==="stack")return "Stack the keys · "+(m.stack.length-1)+" stacked · $"+m.score;
   if(m.type==="shred")return "Shred day · "+m.sliced+" shredded · lives "+m.lives+" · $"+m.score+" · "+left+"s";
   if(m.type==="lineup")return "Tenant line-up · level "+m.level+" · "+m.signed+" signed · $"+m.score+" · "+left+"s";
-  if(m.type==="stain")return "Find the leak · "+m.found+" found · drips left "+m.lives+" · $"+m.score+" · "+left+"s";
-  if(m.type==="leaks")return "Burst pipes · water "+Math.round(m.water)+"% · fixed "+m.fixed+" · "+left+"s";
+  if(m.type==="stain")return "Find the leak · "+m.found+" found"+(m.best?" (best "+m.best+")":"")+" · drips left "+m.lives+(m.streak>=3?" · streak ×"+(m.streak>=6?3:2):"")+" · $"+m.score;
+  if(m.type==="leaks")return "Burst pipes · water "+Math.round(m.water)+"% · fixed "+m.fixed+" · held "+floodSecs(m,now)+"s"+(m.best?" (best "+m.best+"s)":"");
   return "";
 }
 function stepMini(now){
@@ -1052,7 +1052,7 @@ function drawMini(now){
   if(m.type==="leaks")drawLeaks(m,now);
   if(m.type==="lineup")drawLineup(m,now);
   if(m.type==="stain")drawStain(m,now);
-  if(mode==="mini"&&m.type!=="qcat"&&m.type!=="stack"){const k=clamp((m.end-now)/(m.end-m.start),0,1);rect(0,0,W*k,6,k<.2?"#c0392b":"#e9c88c");}
+  if(mode==="mini"&&m.type!=="qcat"&&m.type!=="stack"&&m.end!==Infinity){const k=clamp((m.end-now)/(m.end-m.start),0,1);rect(0,0,W*k,6,k<.2?"#c0392b":"#e9c88c");}
   vivaMark();
 }
 function vivaMark(){   // 8 Dec (Richie): Viva on screen so screenshots show where the game is from
@@ -1407,17 +1407,28 @@ function clickStack(m,at,now){
 }
 
 /* ---------- 4. Burst pipe Friday ---------- */
-const LEAK_SPOTS=[[205,170],[300,170],[420,170],[560,170],[700,170],[790,170],[255,250],[640,250],[205,330],[330,345],[470,345],[600,345],[735,345],[810,440],[150,440],[420,440]];
-function setupLeaks(m,now){m.leaks=[];m.water=0;m.fixed=0;m.next=now+700;m.van=true;m.end=m.start+45000;}   // 8 Dec: 45 s, water rises faster
+const LEAK_SPOTS=[[205,170],[300,170],[420,170],[560,170],[700,170],[790,170],[255,250],[640,250],[205,330],[330,345],[470,345],[600,345],[735,345],[810,440],[265,440],[420,440]];   // 8 Dec: moved off the ute's TAP ME sign
+/* 8 Dec 5pm (Richie: "needs to go until the room is full, so who can last the longest"): no clock. Leaks come faster and faster,
+   big BURSTS (two taps, double flow) from 15 s, the ute comes back every 25 s, a little drains away when every leak is fixed. */
+const FLOOD_PASS=40;
+function floodBest(){try{return Number(localStorage.getItem("vivaFloodBest"))||0;}catch{return 0;}}
+function setupLeaks(m,now){m.leaks=[];m.water=0;m.fixed=0;m.next=now+700;m.van=true;m.vanBackAt=0;m.end=Infinity;m.best=floodBest();}
+function floodSecs(m,now){return Math.floor((now-m.start)/1000);}
 function stepLeaks(m,now){
-  const el=clamp((now-m.start)/45000,0,1);
+  const el=(now-m.start)/1000;
   if(now>=m.next){const free=LEAK_SPOTS.filter(s=>!m.leaks.some(l=>l.x===s[0]&&l.y===s[1]));
-    if(free.length){const s=free[Math.floor(Math.random()*free.length)];m.leaks.push({x:s[0],y:s[1],at:now});sound("miss");}
-    m.next=now+lerp(1500,620,el);}
+    if(free.length){const s=free[Math.floor(Math.random()*free.length)],big=el>15&&Math.random()<Math.min(.45,.15+el/200);
+      m.leaks.push({x:s[0],y:s[1],at:now,hp:big?2:1,big});sound("miss");if(big)bubbleEffect(s[0],s[1]-34,"BURST!",now);}
+    m.next=now+Math.max(240,1350-el*20);}
+  if(!m.van&&m.vanBackAt&&now>=m.vanBackAt){m.van=true;m.vanBackAt=0;m.vanIn=now;bubbleEffect(240,410,"THE VIVA UTE’S BACK!",now);sound("honk");}
   const dt=Math.min(65,now-(m.last||now));m.last=now;
-  m.water=clamp(m.water+m.leaks.length*dt*.00135*(1+el),0,100);
-  if(m.water>=100){endMini(false,"The tenant’s posted the photos on Facebook.");return;}
-  if(now>=m.end){const bonus=pay(m,Math.round(100-m.water));m.score+=bonus;endMini(true,"The plumber’s arrived. Water level "+Math.round(m.water)+"%, bonus $"+bonus+".");}
+  const flow=m.leaks.reduce((a,l)=>a+(l.big?2:1),0);
+  m.water=clamp(m.water+(flow?flow*dt*.0016*(1+el/35):-dt*.004),0,100);
+  if(m.water>=100){
+    const secs=floodSecs(m,now),bonus=pay(m,secs*6),won=secs>=FLOOD_PASS,best=Math.max(m.best,secs);m.score+=bonus;
+    try{localStorage.setItem("vivaFloodBest",String(best));}catch{}
+    endMini(won,"The house is full. You held out for "+secs+" seconds"+(secs>m.best&&m.best?" - a new best!":"")+" and fixed "+m.fixed+" leaks. Time bonus $"+bonus+". Your best: "+best+"s."+(won?"":" Last "+FLOOD_PASS+" seconds to pass."));
+  }
 }
 function drawLeaks(m,now){
   rect(0,0,W,H,"#bfe3f2");
@@ -1434,16 +1445,52 @@ function drawLeaks(m,now){
   const wy=500-280*(m.water/100);
   g.save();g.globalAlpha=.55;rect(140,wy,680,500-wy,"#3a8fd0");g.restore();
   for(let i=0;i<14;i++)oval(150+i*50+Math.sin(now/300+i)*8,wy,26,4,"#7fc3ef");
-  // leaks
+  // leaks (bursts are bigger, spray harder and take two taps)
   for(const l of m.leaks){
-    const age=now-l.at;
-    for(let i=0;i<8;i++){const a=-Math.PI/2+(i-3.5)*.25+Math.sin(now/70+i)*.1,d=10+((age/6+i*11)%40);oval(l.x+Math.cos(a)*d,l.y+Math.sin(a)*d+d*d*.012,3,4,"#2f88d0");}
-    g.strokeStyle="#ff4a3a";g.lineWidth=3;g.beginPath();g.arc(l.x,l.y,18+Math.sin(now/90)*3,0,7);g.stroke();
+    const age=now-l.at,k=l.big?1.6:1;
+    for(let i=0;i<(l.big?12:8);i++){const a=-Math.PI/2+(i-(l.big?5.5:3.5))*.25+Math.sin(now/70+i)*.1,d=10+((age/6+i*11)%(40*k));oval(l.x+Math.cos(a)*d,l.y+Math.sin(a)*d+d*d*.012,3*k,4*k,"#2f88d0");}
+    g.strokeStyle=l.big?"#ff1f1f":"#ff4a3a";g.lineWidth=l.big?5:3;g.beginPath();g.arc(l.x,l.y,(l.big?24:18)+Math.sin(now/90)*3,0,7);g.stroke();
+    if(l.big)text(l.hp>1?"BURST ×2":"1 MORE",l.x,l.y+(l.y<200?44:-30),11,"#fff","center",900);
   }
-  // the van
-  if(m.van){const b=reduce?0:Math.sin(now/160)*1.5;drawVivaVan(6,432+b,now);const p=.6+.4*Math.sin(now/220);g.save();g.globalAlpha=p;rect(26,404,88,22,"#ff5a36",11);text("TAP ME!",70,420,13,"#fff","center",900);g.restore();}
-  else if(m.vanGone&&now-m.vanGone<1600){const t=(now-m.vanGone)/1600;drawVivaVan(6+t*t*1000,432,now);}
-  rect(330,512,300,34,"#1a252ce5",8);text("Water: "+Math.round(m.water)+"%",480,535,16,m.water>70?"#ff8a80":"#f2d9a9","center",900);
+  // the Viva ute (comes back every 25 s)
+  const uy=548,us=.55;
+  if(m.van){const t=m.vanIn?clamp((now-m.vanIn)/900,0,1):1,x=lerp(-160,4,1-(1-t)**2),b=reduce?0:Math.sin(now/160)*1.2;drawVivaUte(x,uy+b,now,us);
+    if(t>=1){const p=.6+.4*Math.sin(now/220);g.save();g.globalAlpha=p;rect(24,452,92,22,"#ff5a36",11);text("TAP ME!",70,468,13,"#fff","center",900);g.restore();}}
+  else{if(m.vanGone&&now-m.vanGone<1600){const t=(now-m.vanGone)/1600;drawVivaUte(4+t*t*1000,uy,now,us);}
+    if(m.vanBackAt){const left=Math.ceil((m.vanBackAt-now)/1000);rect(8,512,128,26,"#1a252ccc",8);text("UTE BACK IN "+left+"s",72,530,12,"#f2d9a9","center",900);}}
+  rect(330,512,300,34,"#1a252ce5",8);text("Water "+Math.round(m.water)+"% · held "+floodSecs(m,now)+"s"+(m.best?" · best "+m.best+"s":""),480,535,15,m.water>70?"#ff8a80":"#f2d9a9","center",900);
+}
+function drawVivaUte(x,y,now,sc=1,bumper=false){   // 8 Dec (Richie: "we use utes"): white dual-cab Viva ute - tradie canopy, ladder rack, snorkel. (x,y) = back of the ute at ground level, facing right. 246 long (280 with the foam bumper), ~112 high.
+  g.save();g.translate(x,y);g.scale(sc,sc);
+  oval(124,1,126,6,"#00000038");
+  for(const px of [10,62,114,176])rect(px,-98,4,14,"#6f7a80",1);                       // ladder rack posts
+  rect(4,-100,182,5,"#8f9aa0",2);
+  line(6,-106,190,-106,"#cfa95e",3);line(6,-112,190,-112,"#cfa95e",3);for(let i=0;i<10;i++)line(12+i*19,-112,12+i*19,-106,"#cfa95e",2);   // ladder
+  rect(0,-84,124,60,"#e4e9ec",5);                                                        // aluminium canopy
+  line(86,-80,86,-30,"#b7c0c5",2);rect(92,-60,6,3,"#6f7a80",1);rect(76,-60,6,3,"#6f7a80",1);
+  rect(5,-80,76,40,"#ffffff",4);logo(8,-78,70,36);                                       // Viva signage on the canopy
+  rect(0,-34,124,9,"#14abc4");rect(0,-25,124,3,"#0B6E91");
+  g.save();g.font="900 6.5px system-ui";g.fillStyle="#fff";g.textAlign="center";g.fillText("PLUMBING · GAS · HOT WATER",62,-27.5);g.restore();
+  rect(-1,-46,4,12,"#c0392b",1);                                                          // tail light
+  g.fillStyle="#f7f9fa";g.beginPath();g.moveTo(122,-16);g.lineTo(122,-70);g.quadraticCurveTo(124,-88,140,-88);g.lineTo(186,-88);
+  g.quadraticCurveTo(195,-87,199,-80);g.lineTo(214,-58);g.lineTo(236,-54);g.quadraticCurveTo(246,-52,246,-42);g.lineTo(246,-16);g.closePath();g.fill();   // dual cab
+  g.strokeStyle="#cfd6da";g.lineWidth=1.5;g.stroke();
+  rect(128,-82,30,22,"#8fc6df",4);poly([[163,-82],[188,-82],[205,-60],[163,-60]],"#8fc6df");   // windows
+  g.save();g.globalAlpha=.45;line(132,-64,152,-80,"#ffffff",3);line(170,-64,186,-80,"#ffffff",3);g.restore();
+  line(160,-84,160,-20,"#c9d1d6",1.5);line(207,-58,207,-20,"#c9d1d6",1.5);rect(147,-54,8,3,"#8f9aa0",1.5);rect(194,-54,8,3,"#8f9aa0",1.5);
+  rect(124,-34,122,9,"#14abc4");rect(124,-25,122,3,"#0B6E91");                           // stripe carries on along the cab
+  rect(208,-86,5,30,"#2b3135",2);rect(205,-90,12,6,"#2b3135",2);                          // snorkel
+  rect(238,-50,7,7,"#ffd36a",2);                                                          // headlight
+  rect(0,-20,248,7,"#394147",3);                                                          // sills
+  rect(242,-36,10,20,"#2b3135",3);                                                        // nudge bar
+  rect(210,-61,7,4,"#2b3135",1);                                                          // mirror
+  for(const wx of [42,202]){g.fillStyle="#2b3135";g.beginPath();g.arc(wx,-12,22,Math.PI,0);g.fill();
+    oval(wx,-11,17,17,"#1c2124");oval(wx,-11,8,8,"#c9d1d6");g.save();g.translate(wx,-11);g.rotate(now/90);for(let k=0;k<3;k++){g.rotate(2.09);rect(-1.5,-7,3,7,"#7f8a90",1);}g.restore();}
+  if(bumper){                                                                             // the Viva foam bumper on the bull bar
+    rect(248,-52,34,40,"#45C6E5",17);for(let k=0;k<3;k++)rect(255+k*9,-52,4,40,"#ffffffaa",2);
+    g.save();g.globalAlpha=.85;for(let k=0;k<6;k++)oval(286+Math.sin(now/70+k)*4,-48+k*7,3+((k*7+Math.floor(now/60))%5),3+((k*5+Math.floor(now/80))%4),"#ffffff");g.restore();
+  }
+  g.restore();
 }
 function drawVivaVan(x,y,now){   // 8 Dec (Richie: "Could the Viva truck look a bit better?") - a proper white Viva van, 130 x 80
   g.save();g.translate(x,y);
@@ -1462,48 +1509,63 @@ function drawVivaVan(x,y,now){   // 8 Dec (Richie: "Could the Viva truck look a 
   g.restore();
 }
 function clickLeaks(m,at,now){
-  if(m.van&&at.x<140&&at.y>400){m.van=false;m.vanGone=now;m.fixed+=m.leaks.length;if(m.leaks.length)m.score+=pay(m,m.leaks.length*10);m.leaks=[];m.water=Math.max(0,m.water-15);bubbleEffect(240,420,"VIVA’S HERE! ALL LEAKS FIXED",now);sound("honk");return;}
-  const l=m.leaks.find(l=>Math.hypot(at.x-l.x,at.y-l.y)<30);
+  if(m.van&&(!m.vanIn||now-m.vanIn>900)&&at.x<150&&at.y>440){m.van=false;m.vanGone=now;m.vanBackAt=now+25000;m.fixed+=m.leaks.length;if(m.leaks.length)m.score+=pay(m,m.leaks.length*10);m.leaks=[];m.water=Math.max(0,m.water-15);bubbleEffect(240,420,"VIVA’S HERE! ALL LEAKS FIXED",now);sound("honk");return;}
+  const l=m.leaks.find(l=>Math.hypot(at.x-l.x,at.y-l.y)<(l.big?36:30));
   if(!l){sound("miss");return;}
+  if(l.big&&l.hp>1){l.hp--;bubbleEffect(l.x,l.y-30,"ONE MORE!",now);sound("deflect");return;}
   m.leaks=m.leaks.filter(x=>x!==l);m.fixed++;const lv=pay(m,10);m.score+=lv;bubbleEffect(l.x,l.y-30,"FIXED +$"+lv,now);sound("deflect");shake(now,3,80);
 }
 
 
 /* ---------- 6. Find the leak (8 Dec, Richie's pick) - one stain on the ceiling is the live leak; tap it before it drips ---------- */
 const STAIN_FIX=[[240,150],[720,150],[240,420],[720,420],[480,285]];   // downlights and the smoke alarm
-function setupStain(m,now){m.round=0;m.found=0;m.lives=3;m.drips=[];m.pauseUntil=0;stainRound(m,now);}
+function stainBest(){try{return Number(localStorage.getItem("vivaStainBest"))||0;}catch{return 0;}}
+function setupStain(m,now){m.round=0;m.found=0;m.lives=3;m.drips=[];m.falls=[];m.pauseUntil=0;m.streak=0;m.end=Infinity;m.best=stainBest();stainRound(m,now);}
+function stainEnd(m,msg){const best=Math.max(m.best,m.found);try{localStorage.setItem("vivaStainBest",String(best));}catch{}
+  endMini(m.found>=8,msg+" Your best: "+best+"."+(m.found>=8?"":" Find 8 to pass."));}
 function stainRound(m,now){
   m.round++;
-  const n=Math.min(9,2+m.round), spots=[];let guard=0;
+  const n=Math.min(11,2+m.round), spots=[];let guard=0;
   while(spots.length<n+1&&guard++<600){
     const x=90+Math.random()*(W-180), y=95+Math.random()*(H-215);
     if(spots.some(o=>Math.hypot(o.x-x,o.y-y)<115)||STAIN_FIX.some(([fx,fy])=>Math.hypot(fx-x,fy-y)<70))continue;
     spots.push({x,y,r:24+Math.random()*16,seed:Math.floor(Math.random()*1e6),tone:Math.random()});
   }
-  m.live=Math.floor(Math.random()*spots.length);m.spots=spots;m.wrong=new Set();
-  m.roundAt=now;m.window=Math.max(2400,5400-m.round*270);m.dripAt=now+m.window;
+  const two=m.round>=6&&Math.random()<Math.min(.7,.2+(m.round-6)*.08)&&spots.length>3;   // later: two leaks at once
+  const order=spots.map((_,i)=>i).sort(()=>Math.random()-.5);
+  m.liveSet=new Set(order.slice(0,two?2:1));m.live=order[0];m.spots=spots;m.wrong=new Set();m.got=new Set();
+  m.roundAt=now;m.window=Math.max(m.round>=16?1000:1700,5400-m.round*240-(m.round>=16?(m.round-15)*120:0))+(two?900:0);m.dripAt=now+m.window;
 }
 function stepStain(m,now){
   if(m.pauseUntil){if(now>=m.pauseUntil){m.pauseUntil=0;stainRound(m,now);}}
   else if(now>=m.dripAt){
-    const sp=m.spots[m.live];m.drips.push({x:sp.x,y:sp.y,at:now});m.lives--;m.missed={...sp};
+    const left=[...m.liveSet].filter(i=>!m.got.has(i)),sp=m.spots[left[0]];
+    m.drips.push({x:sp.x,y:sp.y,at:now});m.lives--;m.streak=0;m.missed=left.map(i=>m.spots[i]);
     bubbleEffect(sp.x,sp.y-44,"DRIP! IT WAS THIS ONE",now);sound("sad");m.pauseUntil=now+900;
-    if(m.lives<=0){endMini(m.found>=8,"Three drips on the carpet. You found "+m.found+" leak"+(m.found===1?"":"s")+".");return;}
+    if(m.lives<=0){stainEnd(m,"Three drips on the carpet. You found "+m.found+" leak"+(m.found===1?"":"s")+".");return;}
+  }else{   // the live leak lets go of a drop now and then - watch for it
+    for(const i of m.liveSet){if(m.got.has(i))continue;const sp=m.spots[i],grow=clamp((now-m.roundAt)/m.window,0,1);
+      if(grow>.3&&Math.random()<.0025*(1+grow*3)*(m.dt||16))m.falls.push({x:sp.x,y:sp.y+sp.r*.3,at:now});}
   }
-  if(now>=m.end)endMini(m.found>=8,"Time’s up. You found "+m.found+" leak"+(m.found===1?"":"s")+(m.found>=8?" - the plumber’s on the way.":" - you needed 8."));
+  m.dt=Math.min(50,now-(m.lastStep||now));m.lastStep=now;
 }
 function clickStain(m,at,now){
   if(m.pauseUntil||now>=m.end)return;
   const hit=m.spots.map((sp,i)=>({sp,i,d:Math.hypot(at.x-sp.x,at.y-sp.y)})).filter(o=>o.d<o.sp.r+24).sort((a,b)=>a.d-b.d)[0];
   if(!hit){sound("miss");return;}
-  if(hit.i===m.live){
-    const left=clamp((m.dripAt-now)/m.window,0,1),v=pay(m,10+Math.round(left*10));m.score+=v;m.found++;
-    m.fixed={...hit.sp,at:now};m.missed=null;m.pauseUntil=now+550;
-    bubbleEffect(hit.sp.x,hit.sp.y-44,(left>.6?"QUICK FIND! ":"FOUND IT! ")+"+$"+v,now);sound("camera");
-  }else if(!m.wrong.has(hit.i)){m.wrong.add(hit.i);m.dripAt-=700;bubbleEffect(hit.sp.x,hit.sp.y-44,"OLD STAIN · DRY AS A BONE",now);sound("miss");}
+  if(m.liveSet.has(hit.i)&&!m.got.has(hit.i)){
+    const left=clamp((m.dripAt-now)/m.window,0,1);
+    m.streak=left>.45?m.streak+1:0;const mult=m.streak>=6?3:m.streak>=3?2:1;
+    const v=pay(m,(10+Math.round(left*10))*mult);m.score+=v;m.found++;m.got.add(hit.i);
+    m.fixed={...hit.sp,at:now};m.missed=null;
+    bubbleEffect(hit.sp.x,hit.sp.y-44,"METER: "+(92+Math.floor(Math.random()*8))+"% WET! +$"+v+(mult>1?" · STREAK ×"+mult:""),now);sound(mult>1?"combo":"camera");
+    if(m.got.size>=m.liveSet.size)m.pauseUntil=now+550;else bubbleEffect(W/2,60,"ONE MORE LEAK UP THERE!",now);
+  }else if(!m.wrong.has(hit.i)&&!m.got.has(hit.i)){m.wrong.add(hit.i);m.dripAt-=700;m.streak=0;bubbleEffect(hit.sp.x,hit.sp.y-44,"METER: "+(8+Math.floor(Math.random()*9))+"% · OLD AND DRY",now);sound("miss");}
 }
 function drawStainBlob(sp,now,live,m){
   const rnd=seeded(sp.seed),grow=live?clamp((now-m.roundAt)/m.window,0,1):0,r=sp.r*(live?.7+.6*grow:1);
+  if(live){const sg=g.createRadialGradient(sp.x-r*.3,sp.y-r*.3,2,sp.x,sp.y,r*1.9);sg.addColorStop(0,"#ffffff00");sg.addColorStop(.6,"rgba(90,70,40,"+(.08+.14*grow)+")");sg.addColorStop(1,"#00000000");
+    g.fillStyle=sg;g.beginPath();g.arc(sp.x,sp.y,r*1.9,0,7);g.fill();}   // the plasterboard sags around a live leak
   const olds=m.round>=4?["#c9b48e","#a88a5c","#cdb998","#98794a"]:["#d2bf9b","#c9b48e","#cdb998"];
   const base=live?"#7e5e33":olds[Math.floor(sp.tone*olds.length)];
   g.save();g.translate(sp.x,sp.y);
@@ -1521,14 +1583,19 @@ function drawStain(m,now){
   for(let x=0;x<=W;x+=240)line(x,0,x,H,"#e3ddd0",2);for(let y=0;y<=H;y+=186)line(0,y,W,y,"#ebe6da",1.5);   // plasterboard joins
   rect(0,0,W,12,"#e2dccd");rect(0,H-12,W,12,"#e2dccd");
   STAIN_FIX.forEach(([x,y],i)=>{if(i<4){oval(x,y,18,18,"#d6d0c3");oval(x,y,13,13,"#fffbea");}else{oval(x,y,21,21,"#d6d0c3");oval(x,y,18,18,"#fafafa");oval(x+8,y-6,2.5,2.5,"#c0392b");}});
-  if(!m.pauseUntil||m.fixed||m.missed)for(let i=0;i<m.spots.length;i++)drawStainBlob(m.spots[i],now,i===m.live&&!m.pauseUntil,m);
+  for(let i=0;i<m.spots.length;i++)drawStainBlob(m.spots[i],now,m.liveSet.has(i)&&!m.got.has(i)&&!m.pauseUntil,m);
+  for(const i of m.got){const sp=m.spots[i];if(sp&&!m.pauseUntil){g.save();g.globalAlpha=.9;text("✓",sp.x,sp.y+10,30,"#1e8449","center",900);g.restore();}}
+  m.falls=m.falls.filter(f=>now-f.at<700);
+  for(const f of m.falls){const t=(now-f.at)/700;oval(f.x,f.y+t*t*260,3,4.5,"#3a8fd0");}
   for(const i of m.wrong){const sp=m.spots[i];if(!sp)continue;g.save();g.globalAlpha=.8;text("✗",sp.x,sp.y+8,26,"#9b8a6c","center",900);g.restore();}
   if(m.fixed&&now-m.fixed.at<550){const k=(now-m.fixed.at)/550;g.save();g.globalAlpha=1-k;oval(m.fixed.x,m.fixed.y,34+k*20,34+k*20,"#27ae6055");text("✓",m.fixed.x,m.fixed.y+12,40,"#1e8449","center",900);g.restore();}
-  if(m.missed&&m.pauseUntil){g.save();g.strokeStyle="#e74c3c";g.lineWidth=4;g.beginPath();g.arc(m.missed.x,m.missed.y,m.missed.r+14,0,7);g.stroke();g.restore();}
+  if(m.missed&&m.pauseUntil){g.save();g.strokeStyle="#e74c3c";g.lineWidth=4;for(const ms of m.missed){g.beginPath();g.arc(ms.x,ms.y,ms.r+14,0,7);g.stroke();}g.restore();}
   m.drips=m.drips.filter(d=>now-d.at<900);
   for(const d of m.drips){const t=clamp((now-d.at)/450,0,1);if(t<1)oval(d.x,lerp(d.y+10,H-30,t*t),6,9,"#3a8fd0");else{const k=(now-d.at-450)/450;g.save();g.globalAlpha=1-k;g.strokeStyle="#3a8fd0";g.lineWidth=3;g.beginPath();g.ellipse(d.x,H-28,10+k*40,4+k*10,0,0,7);g.stroke();g.restore();}}
   if(!m.pauseUntil){const k=clamp((m.dripAt-now)/m.window,0,1);rect(330,H-46,300,18,"#1a252cd0",9);rect(332,H-44,296*k,14,k<.3?"#e74c3c":"#3a8fd0",7);text("DRIP IN…",480,H-33,11,"#fff","center",900);}
   for(let i=0;i<3;i++){const x=W-150+i*26;oval(x,H-36,7,10,i<m.lives?"#3a8fd0":"#cfc8b8");}
+  if(m.streak>=3){const mult=m.streak>=6?3:2;rect(20,H-48,150,24,"#e67e22",12);text("STREAK ×"+mult+" ("+m.streak+")",95,H-31,13,"#fff","center",900);}
+  if(m.liveSet.size>1&&!m.pauseUntil){rect(W/2-90,18,180,24,"#c0392b",12);text("TWO LEAKS THIS TIME!",W/2,35,13,"#fff","center",900);}
 }
 
 /* ---------- 5. Tenant line-up (match three) - 8 Dec, Richie: "a candy crush type level where you need to match up the tenants" ---------- */
@@ -1756,7 +1823,7 @@ function drawMeter(x,y,w,h,v,now,label,fullLabel){
   g.save();g.font="900 "+Math.round(h*.55)+"px system-ui";g.textAlign="center";g.lineWidth=3;g.strokeStyle="#0E1E28";
   const s=full?fullLabel:label;g.strokeText(s,x+w/2,y+h*.72);g.fillStyle="#fff";g.fillText(s,x+w/2,y+h*.72);g.restore();
 }
-function drawWash(now,at){   // a wall of Viva foam and water sweeps across, with the van riding the front
+function drawWash(now,at,behindDesk){   // a wall of Viva foam and water sweeps across, with the Viva ute riding the front
   const t=clamp((now-at)/900,0,1),front=-260+t*(W+520);
   g.save();g.globalAlpha=t<.8?.85:.85*(1-t)/.2;
   g.fillStyle="#3a8fd0";g.beginPath();g.moveTo(front-W-200,H);g.lineTo(front-W-200,40);
@@ -1764,7 +1831,7 @@ function drawWash(now,at){   // a wall of Viva foam and water sweeps across, wit
   g.quadraticCurveTo(front+80,H*.45,front+20,H);g.closePath();g.fill();
   for(let i=0;i<14;i++)oval(front+10-Math.random()*40,70+i*(H-80)/14,10+Math.random()*10,8,"#e8f6ff");
   g.restore();
-  if(t<.9)drawVivaVan(front-120,H*.45+Math.sin(now/60)*4,now);
+  if(t<.9)drawVivaUte(front-250,(behindDesk?405:H*.62)+Math.sin(now/60)*4,now,behindDesk?1:.8,true);
 }
 function luRestore(){
   if(W===960&&H===560)return;
@@ -2211,7 +2278,7 @@ function boost(index,now=performance.now()){
     if(index===2){
       game.vivaStart=now;game.vivaUntil=now+2900;game.next=game.vivaUntil+450;
       for(const p of crowd){p.pickup=pos(p);p.pickup.y=326;}
-      $("note").textContent="Honk honk! The Viva foam bumper is coming through.";
+      $("note").textContent="Honk honk! The Viva ute’s coming through with the foam bumper.";
     }
     sound(index===2?"honk":"coin");
   }else{
@@ -2227,7 +2294,7 @@ function step(now){
   if(mode==="rush"){
     game.tumbles=game.tumbles.filter(t=>now-t.at<720);
     if(game.vivaStart&&crowd.some(p=>p.pickup)){
-      const bumper=truckX(now)+106;
+      const bumper=truckX(now)+128;   // front of the ute's foam bumper
       crowd=crowd.filter(p=>{
         if(!p.pickup||p.pickup.x>bumper)return true;
         if(p.angry){
@@ -2381,6 +2448,8 @@ function renderScene(now){
         }
       }
     }
+    if(mode==="rush"&&game.washAt&&now-game.washAt<900)drawWash(now,game.washAt,true);   // behind the desk
+    if(mode==="rush"&&game.vivaUntil>now)drawVivaUte(truckX(now)-150,410+(reduce?0:Math.sin(now/44)*1.5),now,1,true);   // the Viva ute drives behind the desk and the computer
     desk();drawPhone(now);
     if(mode==="rush"){drawDrops(now);drawRushTop(now);}
     if(mode==="rush"){const talkers=new Set(actors.filter(a=>!a.p.pickup).slice(-3).map(a=>a.p));   // only the three closest talk - no bubble pile-ups
@@ -2394,8 +2463,7 @@ function renderScene(now){
       rect(x,y,40,12,"#491e29",4);
       for(let i=0;i<3;i++)rect(x+4+i*11,y+3,9,6,i<p.hp?"#ff666b":"#784652",2);
     }
-    if(mode==="rush"&&game.vivaUntil>now)drawTruck(now);
-    if(mode==="rush"&&game.washAt&&now-game.washAt<900)drawWash(now,game.washAt);
+
     if(mode==="rtaBust")drawRTABust(now);
     drawRTASay(now);
     if(mode==="rush")for(const {p,q,at,direction=1} of game.tumbles){
