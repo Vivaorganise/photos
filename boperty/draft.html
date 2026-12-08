@@ -827,6 +827,7 @@ function gibber(t,n,pitch,peak=.16,len=.09){
 }
 const pitchOf=p=>{const L=p&&(p.lk||(typeof lookFor==="function"&&p.id!==undefined?lookFor(p):null));if(!L)return 170;return (L.fem?235:125)*(L.old?.88:1)*(L.build==="heavy"?.9:L.build==="thin"?1.08:1);};
 function chatter(p){unlockAudio();if(!audio||audio.state!=="running"||!au()||Math.random()<.45)return;gibber(audio.currentTime+.03,3+Math.floor(Math.random()*3),pitchOf(p),.07,.08);}
+let luChainNow=1;
 function playSound(event,who){
   if(!au())return;
   const type=event===true?"bop":event===false?"miss":event, t=audio.currentTime+.01;
@@ -861,6 +862,12 @@ function playSound(event,who){
     case "rta":tone("sawtooth",110,104,t,.3,.11);tone("sawtooth",92,86,t+.34,.55,.11);hiss(t,.2,.25,"lowpass",300,120,1);break;
     case "rtaBust":[147,139,110].forEach((f,i)=>tone("sawtooth",f,f*.97,t+i*.36,i===2?1.1:.3,.13));tone("sine",62,30,t+.72,.5,.9);hiss(t+.72,.4,.5,"lowpass",600,100,1);break;
     case "coin":tone("square",988,988,t+.02,.06,.05);tone("square",1319,1319,t+.09,.18,.05);break;
+    /* 8 Dec 6:20pm (Richie: the fun line-up "with lots of fun sounds" - these are the trial's sounds) */
+    case "drop":tone("triangle",300,180,t,.09,.15);break;
+    case "flip":tone("triangle",520,700,t,.07,.12);break;
+    case "luMatch":{const k=Math.pow(1.122,Math.min(8,luChainNow-1));tone("square",988*k,988*k,t,.06,.05);tone("square",1319*k,1319*k,t+.07,.16,.05);tone("triangle",660*k,880*k,t,.12,.08);break;}
+    case "perfect":{const k=Math.pow(1.122,Math.min(6,luChainNow-1));[523,659,784,1047].forEach((f,i)=>tone("triangle",f*k,f*k,t+i*.06,.14,.12));break;}
+    case "win":[523,659,784,1047].forEach((f,i)=>tone("triangle",f,f,t+i*.1,.22,.14));tone("triangle",1319,1319,t+.42,.35,.12);break;
     case "honk":[0,.22].forEach(d=>{tone("square",392,392,t+d,.16,.08);tone("square",494,494,t+d,.16,.06);});break;
     case "miss":default:hiss(t,.12,.16,"bandpass",350,2200,1.3,.01);
   }}catch{}
@@ -981,7 +988,7 @@ const MINI_INFO={
   rent:{title:"Rent day",copy:"It’s rent day. Slide the trust account tin left and right to catch the payments - coins, rent and bonds. Dodge the arrears notices and the cockroaches. Five in a row doubles up. 45 seconds, three lives.",hud:"Rent day"},
   stack:{title:"Stack the keys",copy:"A key tag swings across the top. Tap to drop it on the pile - whatever hangs over the edge gets chopped off. Line it up perfectly to keep it wide. Stack ten to clear the level.",hud:"Stack the keys"},
   shred:{title:"Shred day",copy:"The junk is flying in. Swipe across it to shred it - the more in one swipe, the better. Don’t shred anything with a gold star: the signed lease, the bond form or the rent. 45 seconds, three lives.",hud:"Shred day"},
-  lineup:{title:"Tenant line-up",copy:"The waiting room’s a mess - punks, blokes in beer hats, a very proper gent, granny, the tradie and the goldfish on the lease. Tap a tenant, then the one beside them to swap. Three the same in a row signs their leases; four clears the whole line; five clears every one of them. Each level adds 15 seconds, and from level 2 golden keys turn up - match one and everyone around it signs too. Reach level 2 to pass.",hud:"Tenant line-up"},
+  lineup:{title:"Tenant line-up",copy:"The waiting room’s a mess - punks, blokes in beer hats, a very proper gent, granny, the tradie and the goldfish on the lease. Swipe a tenant into the one beside them (or tap one, then the other) to swap. Three the same in a row signs their leases; four clears the whole line; five clears every one of them. Each level adds 15 seconds, and from level 2 golden keys turn up - match one and everyone around it signs too. Reach level 2 to pass.",hud:"Tenant line-up"},
   stain:{title:"Find the leak",copy:"Water’s coming through the ceiling. Tap the stain that’s live - darker, wet, the ceiling sagging, drops falling - before it drips on the carpet. Your moisture meter tells you if you got it. Quick finds in a row build a streak (×2, ×3). Later on, two leaks at once. No clock: three drips on the carpet and you’re done. Find 8 to pass.",hud:"Find the leak"},
   leaks:{title:"Burst pipe Friday",copy:"No clock - the leaks just keep coming, faster and faster, until the house is full. Tap a leak to fix it; big red BURSTS take two taps. How long can you hold out? Last 40 seconds to pass. Tap the Viva ute to fix every leak at once - it comes back every 25 seconds.",hud:"Burst pipes"}
 };
@@ -1669,7 +1676,7 @@ function luResolve(m,now){
   for(const key of hit){const [r,c]=key.split(",").map(Number);m.grid[r][c].pop=now;}
   const any=[...hit][0].split(",").map(Number);
   bubbleEffect(LU_X+any[1]*LU_CELL+LU_CELL/2,LU_Y+any[0]*LU_CELL,special+(m.chain>1?"CHAIN ×2! ":"")+n+" SIGNED +$"+v,now);
-  sound(special||m.chain>1?"combo":"coin");
+  luChainNow=m.chain;sound(special?"perfect":"luMatch");
   luLevelCheck(m,now);
   m.meter=Math.min(100,(m.meter||0)+n*(m.chain>1?1.5:1));
   m.phase="pop";m.popUntil=now+(special?320:230);
@@ -1684,7 +1691,7 @@ function luCleanup(m,now){   // 8 Dec: the combo meter is full - Viva clears the
   m.meter=0;stat("cleanups");let n=0;
   for(const row of m.grid)for(const cell of row){cell.pop=now;n++;}
   const v=pay(m,n*5);m.score+=v;m.signed+=n;m.levelSigned+=n;m.washAt=now;
-  bubbleEffect(W/2,LU_Y+LU_ROWS*LU_CELL/2,"VIVA CLEAN-UP! EVERYONE SIGNED +$"+v,now);sound("honk");
+  bubbleEffect(W/2,LU_Y+LU_ROWS*LU_CELL/2,"VIVA CLEAN-UP! EVERYONE SIGNED +$"+v,now);sound("honk");setTimeout(()=>sound("win"),250);
   luLevelCheck(m,now);
   m.phase="pop";m.popUntil=now+650;m.chain=0;
 }
@@ -1708,19 +1715,21 @@ function stepLineup(m,now){
   }
   if(m.phase==="idle"&&!m.hintMove&&now-m.lastMove>3000)m.hintMove=luFindMove(m.grid);
   if(mode!=="mini")return;
-  const msg="Time’s up! You reached level "+m.level+" and signed "+m.signed+" leases.";
-  if(now>=m.end&&m.phase==="idle")endMini(m.level>1,msg);
-  else if(now>=m.end+1500)endMini(m.level>1,msg);
+  if(!((now>=m.end&&m.phase==="idle")||now>=m.end+1500))return;
+  let best=null;try{best=JSON.parse(localStorage.getItem("vivaLineupBest")||"null");}catch{}
+  const isBest=!best||m.level>best.level||(m.level===best.level&&m.signed>best.signed);
+  if(isBest)try{localStorage.setItem("vivaLineupBest",JSON.stringify({level:m.level,signed:m.signed}));}catch{}
+  endMini(m.level>1,"Time’s up! You reached level "+m.level+" and signed "+m.signed+" leases."+(isBest?" New best!":" Your best: level "+best.level+", "+best.signed+" leases."));
 }
 function clickLineup(m,at,now){
   if(m.phase!=="idle"||now>=m.end)return;
   const cell=luCell(at);if(!cell){m.sel=null;return;}
-  if(!m.sel){m.sel=cell;sound("deflect");return;}
+  if(!m.sel){m.sel=cell;m.drag={r:cell.r,c:cell.c,x:at.x,y:at.y};sound("flip");return;}
   if(m.sel.r===cell.r&&m.sel.c===cell.c){m.sel=null;return;}
-  if(Math.abs(m.sel.r-cell.r)+Math.abs(m.sel.c-cell.c)!==1){m.sel=cell;sound("deflect");return;}
+  if(Math.abs(m.sel.r-cell.r)+Math.abs(m.sel.c-cell.c)!==1){m.sel=cell;m.drag={r:cell.r,c:cell.c,x:at.x,y:at.y};sound("flip");return;}
   const a=m.sel;m.sel=null;m.lastMove=now;m.hintMove=null;
   luSwap(m.grid,a,cell);
-  if(!luMatches(m.grid).size){luSwap(m.grid,a,cell);m.nope={a,b:cell,at:now};sound("miss");return;}
+  if(!luMatches(m.grid).size){luSwap(m.grid,a,cell);m.nope={a,b:cell,at:now};sound("drop");return;}
   m.chain=0;luResolve(m,now);
 }
 function drawLuTenant(t,x,y,s){
@@ -1783,7 +1792,7 @@ function drawLuTenant(t,x,y,s){
 function drawLineup(m,now){
   rect(0,0,W,H,gradient(0,0,0,H,"#e9dfcb","#c9b394"));
   text("TENANT LINE-UP",W/2,LU_TITLE,20,"#3a2f26","center",900);
-  text("swap two side by side · 3 in a row signs · 4 clears the line · 5 clears them all",W/2,LU_TITLE+19,12,"#5b4b3c","center",750);
+  text("swipe to swap · 3 in a row signs · 4 clears the line · 5 clears them all",W/2,LU_TITLE+19,12,"#5b4b3c","center",750);
   rect(LU_X-12,LU_Y-12,LU_COLS*LU_CELL+24,LU_ROWS*LU_CELL+24,"#2f3d44",14);
   for(let r=0;r<LU_ROWS;r++)for(let c=0;c<LU_COLS;c++)rect(LU_X+c*LU_CELL+3,LU_Y+r*LU_CELL+3,LU_CELL-6,LU_CELL-6,"#3c4d55",9);
   const SC=LU_CELL/64;
@@ -2616,7 +2625,13 @@ function click(at,now){
   else if(at.x>420&&at.x<555&&at.y>449&&at.y<497)boost(2,now);
   else sound(false);
 }
-field.onpointermove=event=>{aim=pointer(event);};
+field.onpointermove=event=>{aim=pointer(event);
+  const m=game.mini;if(mode!=="mini"||!m||m.type!=="lineup"||!m.drag||!m.sel||(event.buttons&1)===0)return;   // 8 Dec: swipe to swap in the line-up
+  const at=aim,dx=at.x-m.drag.x,dy=at.y-m.drag.y;if(Math.max(Math.abs(dx),Math.abs(dy))<LU_CELL*.35)return;
+  const r=m.drag.r+(Math.abs(dy)>Math.abs(dx)?Math.sign(dy):0),c=m.drag.c+(Math.abs(dx)>=Math.abs(dy)?Math.sign(dx):0);m.drag=null;
+  if(r<0||c<0||r>=LU_ROWS||c>=LU_COLS)return;
+  clickLineup(m,{x:LU_X+c*LU_CELL+LU_CELL/2,y:LU_Y+r*LU_CELL+LU_CELL/2},performance.now());};
+field.addEventListener("pointerup",()=>{const m=game.mini;if(m&&m.type==="lineup")m.drag=null;});
 field.onpointerdown=event=>{if(event.button===0)click(pointer(event),performance.now());};
 for(let i=0;i<3;i++)$("key"+(i+1)).onclick=()=>boost(i);
 document.addEventListener("keydown",event=>{
