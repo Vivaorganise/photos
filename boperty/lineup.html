@@ -38,6 +38,7 @@ footer{justify-content:center;background:#0E1E28}
 }
 .cover .card{max-height:100%;overflow:auto}
 #guestSave{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:4px 0 6px}#guestSave b{flex-basis:100%;font-size:14px}#guestSave input{flex:1 1 150px;max-width:230px;min-height:36px;padding:4px 10px;border:2px solid #0E1E28;border-radius:9px;font:inherit;font-size:15px}#guestSave button{min-height:36px;background:#14abc4;font-weight:800}#guestSave small{flex-basis:100%;font-size:13px}#guestSave.done{color:#0B6E91;font-weight:800}
+#roleRow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 0}#roleRow span{flex-basis:100%;font-size:14px;font-weight:800}#roleRow small{font-weight:600;color:#0B6E91}#roleRow button{flex:1 1 40%;min-height:38px;background:#EAF8FC;color:#0E1E28;border:2px solid #0E1E28;font-weight:800;font-size:14px;padding:4px 6px}#roleRow button[aria-pressed=true]{background:#0E1E28;color:#fff}
 #go.big{background:#14abc4;font-size:clamp(16px,3.8vw,20px);font-weight:800;padding:8px 30px;margin:2px 0}
 .cover.inspection-win{background:#0E1E28a6}
 .inspection-win .card{
@@ -61,12 +62,13 @@ footer{justify-content:center;background:#0E1E28}
 #agencyName{min-width:130px;flex:1;padding:9px;font:inherit;border-radius:8px;border:2px solid #9FDDEE}
 #guestPlay{background:#fff;color:#0E1E28;border:2px solid #0E1E28}
 </style>
-<div id="vivaSite"><div class="vs-bar"><a class="vs-logo" href="https://www.vivaplumbing.com"><img src="https://static.wixstatic.com/media/0879c8_bbefa4be526640e8810f3c199dbe752c~mv2.png/v1/fill/w_162,h_150,al_c,q_90/viva-logo.png" alt="Viva Plumbing home" width="81" height="75"></a><button class="vs-burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="vsNav"><i></i><i></i><i></i></button><nav id="vsNav" aria-label="Viva Plumbing website"><a href="https://www.vivaplumbing.com" style="width:83px">HOME</a><a href="https://www.vivaplumbing.com/boperty" style="width:82px" aria-current="page">GAME</a><a href="https://www.vivaplumbing.com/about-us" style="width:111px">ABOUT US</a><a href="https://www.vivaplumbing.com/services" style="width:107px">SERVICES</a><a href="https://www.vivaplumbing.com/contact" style="width:108px">CONTACT</a><a href="https://www.vivaplumbing.com/blog" style="width:80px">BLOG</a><a href="https://www.vivaplumbing.com/service-locations" style="width:178px">SERVICE LOCATIONS</a></nav></div><div class="vs-urgent"><span><b>Burst pipe or a gas smell?</b><span class="vs-long"> Turn it off at the meter if you can, then call us.</span></span><a href="tel:0475521500"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>0475 521 500</a></div></div><script>(function(){var e=document.getElementById("vivaSite");function sh(){if(e)document.documentElement.style.setProperty("--sh",e.offsetHeight+"px");}var b=e.querySelector(".vs-burger");b.addEventListener("click",function(){var o=e.classList.toggle("open");b.setAttribute("aria-expanded",o);});document.addEventListener("click",function(v){if(!e.contains(v.target)){e.classList.remove("open");b.setAttribute("aria-expanded","false");}});sh();addEventListener("resize",sh);addEventListener("load",sh);if(document.fonts)document.fonts.ready.then(sh);})();</script><main><header><h1><a id="siteHome" href="https://www.vivaplumbing.com" aria-label="Back to vivaplumbing.com"><img id="vivaLogo" alt="Viva Plumbing"></a>Boperty Manager <span style="background:#e67e22;color:#fff;border-radius:6px;padding:1px 6px;font-size:12px;vertical-align:middle">LINE-UP TEST</span> <small><a id="siteBy" href="https://www.vivaplumbing.com">by Viva Plumbing</a></small></h1><span id="hud">Friday rush</span><div id="screenControls"><button id="full" hidden>Full screen</button><button id="mute" aria-pressed="true">Sound on</button></div></header>
+<div id="vivaSite"><div class="vs-bar"><a class="vs-logo" href="https://www.vivaplumbing.com"><img src="https://static.wixstatic.com/media/0879c8_bbefa4be526640e8810f3c199dbe752c~mv2.png/v1/fill/w_162,h_150,al_c,q_90/viva-logo.png" alt="Viva Plumbing home" width="81" height="75"></a><button class="vs-burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="vsNav"><i></i><i></i><i></i></button><nav id="vsNav" aria-label="Viva Plumbing website"><a href="https://www.vivaplumbing.com" style="width:83px">HOME</a><a href="https://game.vivaplumbing.com" style="width:82px" aria-current="page">GAME</a><a href="https://www.vivaplumbing.com/about-us" style="width:111px">ABOUT US</a><a href="https://www.vivaplumbing.com/services" style="width:107px">SERVICES</a><a href="https://www.vivaplumbing.com/contact" style="width:108px">CONTACT</a><a href="https://www.vivaplumbing.com/blog" style="width:80px">BLOG</a><a href="https://www.vivaplumbing.com/service-locations" style="width:178px">SERVICE LOCATIONS</a></nav></div><div class="vs-urgent"><span><b>Burst pipe or a gas smell?</b><span class="vs-long"> Turn it off at the meter if you can, then call us.</span></span><a href="tel:0475521500"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>0475 521 500</a></div></div><script>(function(){var e=document.getElementById("vivaSite");function sh(){if(e)document.documentElement.style.setProperty("--sh",e.offsetHeight+"px");}var b=e.querySelector(".vs-burger");b.addEventListener("click",function(){var o=e.classList.toggle("open");b.setAttribute("aria-expanded",o);});document.addEventListener("click",function(v){if(!e.contains(v.target)){e.classList.remove("open");b.setAttribute("aria-expanded","false");}});sh();addEventListener("resize",sh);addEventListener("load",sh);if(document.fonts)document.fonts.ready.then(sh);})();</script><main><header><h1><a id="siteHome" href="https://www.vivaplumbing.com" aria-label="Back to vivaplumbing.com"><img id="vivaLogo" alt="Viva Plumbing"></a>Boperty Manager <span style="background:#e67e22;color:#fff;border-radius:6px;padding:1px 6px;font-size:12px;vertical-align:middle">LINE-UP TEST</span> <small><a id="siteBy" href="https://www.vivaplumbing.com">by Viva Plumbing</a></small></h1><span id="hud">Friday rush</span><div id="screenControls"><button id="full" hidden>Full screen</button><button id="mute" aria-pressed="true">Sound on</button></div></header>
 <div id="report" hidden><div class="reportActions"><h2 id="reportTitle"></h2><button id="continue">Continue</button></div><p id="ownerReply"></p><ol id="missed"></ol></div>
 <section id="agencyLobby" aria-labelledby="agencyTitle">
 <h2 id="agencyTitle" tabindex="-1">Agency leaderboard</h2><a id="home" href="https://www.vivaplumbing.com">← Back to vivaplumbing.com</a>
 <div id="lbTabs"><button type="button" id="tabFull" aria-pressed="true">Full shift</button><button type="button" id="tabDaily" aria-pressed="false">Today’s challenge</button></div>
-<p id="lobbyHelp">Tap an agency to play. Highest level cleared wins, with fees breaking ties. Scores are shared on every device.</p>
+<div id="roleRow" role="group" aria-label="Your role"><span>Your role <small>(harder pays more)</small></span><button type="button" data-d="0">Assistant PM</button><button type="button" data-d="1">Property Manager</button><button type="button" data-d="2">Senior PM</button><button type="button" data-d="3">Queen Bee 🐝</button></div>
+<p id="lobbyHelp">Tap an agency to play. Most fees earned across all its games wins. Scores are shared on every device.</p>
 <ol id="agencyRanks"></ol>
 <form id="agencyForm">
 <input id="agencyName" aria-label="Agency name" placeholder="Agency name" required maxlength="48" autocomplete="off">
@@ -99,9 +101,21 @@ const owners=[
  "Do we really need hot water?"
 ];
 let inspSlot="A", playRooms=[0,2];
-const inspectionGoal=()=>inspSlot==="A"?8:10;
-const waveGoals=[24,34,44];   // 8 Dec: three longer bop levels (75 / 90 / 100 s) instead of six
-const WAVE_TIME=[75000,90000,100000];
+const inspectionGoal=()=>Math.min(15,Math.ceil((inspSlot==="A"?8:10)*DF().hard));
+/* 9 Dec (Richie): pick a role before the shift - harder roles have bigger targets and less time, and pay a bit more.
+   Today's challenge always plays as Assistant Property Manager so everyone's on the same board. */
+var DIFFS=[{name:"Assistant Property Manager",short:"Assistant PM",pay:1,hard:1,time:1},
+  {name:"Property Manager",short:"Property Manager",pay:1.15,hard:1.15,time:.93},
+  {name:"Senior Property Manager",short:"Senior PM",pay:1.3,hard:1.3,time:.86},
+  {name:"Queen Bee",short:"Queen Bee",pay:1.5,hard:1.5,time:.8}];
+var diffIdx=0,runDiff=0,runId="",FLOOD_PASS=40,STAIN_PASS=8,STACK_PASS=10,QCAT_PASS=4;
+try{diffIdx=Math.min(3,Math.max(0,Math.floor(Number(localStorage.getItem("bopDiff"))||0)));}catch{}
+function DF(){return DIFFS[runDiff]||DIFFS[0];}
+function setRunDiff(i){runDiff=i;const d=DF();FLOOD_PASS=Math.ceil(40*d.hard);STAIN_PASS=Math.ceil(8*d.hard);STACK_PASS=Math.ceil(10*d.hard);QCAT_PASS=Math.min(6,Math.ceil(4*d.hard));}
+const WAVE_GOALS=[24,34,44];
+const waveGoals=new Proxy(WAVE_GOALS,{get:(t,p)=>typeof p==="string"&&/^\d+$/.test(p)?Math.ceil(t[p]*DF().hard):t[p]});   // 8 Dec: three longer bop levels (75 / 90 / 100 s) instead of six
+const WAVE_TIMES=[75000,90000,100000];
+const WAVE_TIME=new Proxy(WAVE_TIMES,{get:(t,p)=>typeof p==="string"&&/^\d+$/.test(p)?Math.round(t[p]*DF().time):t[p]});
 const waveNames=["Friday rush","Share house & angry owners","Last-minute stampede"];   // 8 Dec: three bop levels, each mixing crowds in phases
 const officeRushes={
   3:{batch:2,interval:1160,lines:["There’s a key missing. Probably the garage one.","Can I leave the keys with the café next door?","Which one of these twelve keys is for the back door?"]},
@@ -953,7 +967,7 @@ function clickExtras(at,now){
   }
   const ph=game.phone;
   if(ph&&ph.ringAt&&!ph.answered&&at.x>798&&at.x<878&&at.y>430&&at.y<492){
-    ph.answered=true;game.cash+=30;stat("calls");bubbleEffect(838,410,"“"+PHONE_CALLS[Math.floor(Math.random()*PHONE_CALLS.length)]+"” +$30",now);sound("coin");return true;
+    ph.answered=true;game.cash+=Math.round(30*DF().pay);stat("calls");bubbleEffect(838,410,"“"+PHONE_CALLS[Math.floor(Math.random()*PHONE_CALLS.length)]+"” +$30",now);sound("coin");return true;
   }
   return false;
 }
@@ -963,7 +977,7 @@ function clickExtras(at,now){
 const round5=v=>Math.round(v/5)*5;
 const bopPay=()=>Math.max(10,round5(350/waveGoals[wave]));
 const MINI_K={keys:2.5,rent:.25,shred:.45,stack:3.5,leaks:.5,lineup:.7,openhome:1,qcat:1,stain:1};   // flood + leak rounds have no clock now
-const pay=(m,v)=>Math.max(5,round5(v*(MINI_K[m.type]||1)));
+const pay=(m,v)=>Math.round(Math.max(5,round5(v*(MINI_K[m.type]||1)))*DF().pay);
 /* =====================================================================
    BONUS ROUNDS between inspections
    ===================================================================== */
@@ -991,7 +1005,7 @@ const MINI_INFO={
   stack:{title:"Stack the keys",copy:"A key tag swings across the top. Tap to drop it on the pile - whatever hangs over the edge gets chopped off. Line it up perfectly to keep it wide. Stack ten to clear the level.",hud:"Stack the keys"},
   shred:{title:"Shred day",copy:"The junk is flying in. Swipe across it to shred it - the more in one swipe, the better. Don’t shred anything with a gold star: the signed lease, the bond form or the rent. 45 seconds, three lives.",hud:"Shred day"},
   lineup:{title:"Tenant line-up",copy:"The waiting room’s a mess - punks, blokes in beer hats, a very proper gent, granny, the tradie and the goldfish on the lease. Swipe a tenant into the one beside them (or tap one, then the other) to swap. Three the same in a row signs their leases - and everyone of that kind touching them (diagonals too) signs as well. Four clears the whole line; five clears every one of them. If you pause, a move lights up. Each level adds 10 seconds, and from level 2 golden keys turn up - match one and everyone around it signs too. Reach level 2 to pass.",hud:"Tenant line-up"},
-  stain:{title:"Find the leak",copy:"Water’s coming through the ceiling. Tap the stain that’s live - darker, wet, the ceiling sagging, drops falling - before it drips on the carpet. Your moisture meter tells you if you got it. Quick finds in a row build a streak (×2, ×3). Later on, two leaks at once. One minute - three drips on the carpet and you’re out. Find 8 to pass.",hud:"Find the leak"},
+  stain:{title:"Find the leak",copy:"Water’s coming through the ceiling. Tap the stain that’s live - darker, wet, the ceiling sagging, drops falling - before it drips on the carpet. Your moisture meter tells you if you got it. Quick finds in a row build a streak (×2, ×3). Later on, two leaks at once. One minute - three drips on the carpet and you’re out. Find "+STAIN_PASS+" to pass.",hud:"Find the leak"},
   leaks:{title:"Burst pipe Friday",copy:"No clock - the leaks just keep coming, faster and faster, until the house is full. Tap a leak to fix it; big red BURSTS take two taps. How long can you hold out? Last 40 seconds to pass. Tap the Viva ute to fix every leak at once - it comes back every 25 seconds.",hud:"Burst pipes"}
 };
 let miniNext=null;
@@ -999,7 +1013,14 @@ function miniBrief(type,next,after){
   miniNext=next;mode="miniBrief";tools(null);$("report").hidden=true;crowd=[];papers=[];throws=[];returns=[];effects=[];
   game.mini={type,score:0,start:performance.now(),after};
   $("hud").textContent=MINI_INFO[type].title;$("note").textContent="";
-  overlay(MINI_INFO[type].title,MINI_INFO[type].copy,"Start",()=>startMini(type));
+  overlay(MINI_INFO[type].title,miniCopy(type),"Start",()=>startMini(type));
+}
+function miniCopy(type){
+  const d=DF();let c=MINI_INFO[type].copy;
+  c=c.replace("Stack ten","Stack "+STACK_PASS).replace("Last 40 seconds","Last "+FLOOD_PASS+" seconds").replace("Find 8 to pass","Find "+STAIN_PASS+" to pass")
+   .replace("45 seconds.",Math.round(45*d.time)+" seconds.").replace("nine seconds each.","nine seconds each. Win "+QCAT_PASS+" to pass.");
+  if(type==="shred"||type==="rent")c+=runDiff?" Only "+([3,2,2,1][runDiff])+" "+(runDiff===3?"life":"lives")+" as a "+d.name+".":"";
+  return runDiff?c+" ("+d.name+": pay ×"+d.pay+")":c;
 }
 function startMini(type){
   if(dailyRun)dailySeed("mini:"+type);
@@ -1015,6 +1036,7 @@ function startMini(type){
   if(type==="leaks")setupLeaks(m,now);
   if(type==="lineup"){luLayout();setupLineup(m,now);}
   if(type==="stain")setupStain(m,now);
+  if(isFinite(m.end)&&!["shred","rent","openhome"].includes(type))m.end=m.start+(m.end-m.start)*DF().time;   // 9 Dec: harder roles get less time
 }
 function endMini(won,msg){
   const m=game.mini;if(mode!=="mini")return;
@@ -1153,7 +1175,7 @@ function ohNewVisitor(m,now){
 function stepOpenHome(m,now){
   const el=clamp((now-m.start)/45000,0,1);
   while(m.queue.length<3)m.queue.push(ohNewVisitor(m,now));
-  if(!m.cur&&now>=m.next){m.cur=m.queue.shift();m.cur.at=now;m.cur.life=lerp(4200,2300,el);}
+  if(!m.cur&&now>=m.next){m.cur=m.queue.shift();m.cur.at=now;m.cur.life=lerp(4200,2300,el)*DF().time;}
   if(m.cur&&!m.cur.out&&now-m.cur.at>=m.cur.life){ohDecide(m,m.cur.bad?false:true,now,true);}
   if(m.cur&&m.cur.out&&now-m.cur.out.at>650){m.cur=null;m.next=now+lerp(380,160,el);}
   if(now>=m.end)endMini(m.strikes<5,m.shown+" visitors sorted, "+m.strikes+" mistakes. "+(m.strikes<2?"The owner’s thrilled.":"Three applications, two of them sensible."));
@@ -1217,7 +1239,7 @@ function setupQcat(m,now){
   m.round=0;m.roundAt=now;m.result=null;m.tenant=puppet(777,"line");m.judge={id:778,kind:"stand",owner:true,lk:null};m.verdicts=0;
 }
 function stepQcat(m,now){
-  if(m.result){if(now-m.result.at>1200){m.result=null;m.round++;m.roundAt=now;if(m.round>=m.claims.length)endMini(m.verdicts>=4,"You won "+m.verdicts+" of "+m.claims.length+" claims. The member has reserved her decision on the rest.");}return;}
+  if(m.result){if(now-m.result.at>1200){m.result=null;m.round++;m.roundAt=now;if(m.round>=m.claims.length)endMini(m.verdicts>=QCAT_PASS,"You won "+m.verdicts+" of "+m.claims.length+" claims. The member has reserved her decision on the rest.");}return;}
   if(now-m.roundAt>9000){m.result={ok:false,at:now};m.score-=20;bubbleEffect(480,300,"OUT OF TIME - CLAIM DISMISSED −$20",now);sound("sad");}
 }
 function drawCrop(item,x,y,w,h){
@@ -1254,7 +1276,7 @@ function clickQcat(m,at,now){
 const SHRED_JUNK=[["SPAM","#e6e1d6"],["JUNK MAIL","#f3d9a4"],["PIZZA MENU","#f4b183"],["3RD FOLLOW-UP","#dfe8f1"],["“YOU WON!” SCAM","#f6c7c7"],["OLD MEMO","#e9e4f5"],["CATALOGUE","#d7efd9"],["REPLY-ALL","#fbe7a5"]];
 const SHRED_KEEP=[["SIGNED LEASE","#fff6d6"],["BOND FORM","#fff6d6"],["RENT $$$","#d8f2dc"]];
 let shredDown=false, shredLast=null, shredTrail=[];
-function setupShred(m,now){m.items=[];m.bits=[];m.next=now+400;m.lives=3;m.sliced=0;m.end=m.start+45000;m.last=now;}
+function setupShred(m,now){m.items=[];m.bits=[];m.next=now+400;m.lives=[3,2,2,1][runDiff]||3;m.sliced=0;m.end=m.start+45000;m.last=now;}
 function shredSpawn(m,now){
   const el=clamp((now-m.start)/45000,0,1), n=2+Math.floor(Math.random()*(1.6+el*3));
   for(let i=0;i<n;i++){
@@ -1328,7 +1350,7 @@ for(const ev of ["pointerup","pointercancel","pointerleave"])field.addEventListe
 
 /* ---------- Rent day (catch the rent in the trust account tin) ---------- */
 const RENT_GOOD=[{k:"coin",v:10,p:.45},{k:"note",v:20,p:.35},{k:"bond",v:50,p:.2}];
-function setupRent(m,now){m.items=[];m.next=now+400;m.lives=3;m.caught=0;m.streak=0;m.tinX=480;m.end=m.start+45000;m.last=now;m.pops=[];}
+function setupRent(m,now){m.items=[];m.next=now+400;m.lives=[3,2,2,1][runDiff]||3;m.caught=0;m.streak=0;m.tinX=480;m.end=m.start+45000;m.last=now;m.pops=[];}
 function stepRent(m,now){
   const dt=Math.min(40,now-m.last);m.last=now;const el=clamp((now-m.start)/45000,0,1);
   m.tinX=lerp(m.tinX,clamp(aim.x,70,890),.35);
@@ -1385,7 +1407,7 @@ function stepStack(m,now){
   for(const f of m.falls){f.vy+=.0018*dt;f.y+=f.vy*dt;f.rot+=f.vr*dt;}
   m.falls=m.falls.filter(f=>f.y<H+200+m.cam);
   const want=Math.max(0,(m.stack.length-7)*34);m.cam=lerp(m.cam,want,.08);
-  if(m.over&&now-m.over>1100)endMini(m.stack.length-1>=10,(m.stack.length-1)+" keys stacked"+(m.stack.length-1>=10?" - that’s a tidy key register!":". The pile fell over."));
+  if(m.over&&now-m.over>1100)endMini(m.stack.length-1>=STACK_PASS,(m.stack.length-1)+" keys stacked"+(m.stack.length-1>=STACK_PASS?" - that’s a tidy key register!":". The pile fell over."));
 }
 function stackY(i,m){return 500-i*34+m.cam;}
 function drawTag(x,y,w,col,i){
@@ -1419,7 +1441,7 @@ function clickStack(m,at,now){
 const LEAK_SPOTS=[[205,170],[300,170],[420,170],[560,170],[700,170],[790,170],[255,250],[640,250],[205,330],[330,345],[470,345],[600,345],[735,345],[810,440],[265,440],[420,440]];   // 8 Dec: moved off the ute's TAP ME sign
 /* 8 Dec 5pm (Richie: "needs to go until the room is full, so who can last the longest"): no clock. Leaks come faster and faster,
    big BURSTS (two taps, double flow) from 15 s, the ute comes back every 25 s, a little drains away when every leak is fixed. */
-const FLOOD_PASS=40;
+/* FLOOD_PASS: set by setRunDiff() */
 function floodBest(){try{return Number(localStorage.getItem("vivaFloodBest"))||0;}catch{return 0;}}
 function setupLeaks(m,now){m.leaks=[];m.water=0;m.fixed=0;m.next=now+700;m.van=true;m.vanBackAt=0;m.end=Infinity;m.best=floodBest();}
 function floodSecs(m,now){return m.overflowAt?m.heldSecs:Math.floor((now-m.start)/1000);}
@@ -1545,7 +1567,7 @@ const STAIN_FIX=[[240,150],[720,150],[240,420],[720,420],[480,285]];   // downli
 function stainBest(){try{return Number(localStorage.getItem("vivaStainBest"))||0;}catch{return 0;}}
 function setupStain(m,now){m.round=0;m.found=0;m.lives=3;m.drips=[];m.falls=[];m.pauseUntil=0;m.streak=0;m.end=now+60000;m.best=stainBest();stainRound(m,now);}   // 9 Dec: 60 s clock (Richie: "goes for too long")
 function stainEnd(m,msg){const best=Math.max(m.best,m.found);try{localStorage.setItem("vivaStainBest",String(best));}catch{}
-  endMini(m.found>=8,msg+" Your best: "+best+"."+(m.found>=8?"":" Find 8 to pass."));}
+  endMini(m.found>=STAIN_PASS,msg+" Your best: "+best+"."+(m.found>=STAIN_PASS?"":" Find "+STAIN_PASS+" to pass."));}
 function stainRound(m,now){
   m.round++;
   const n=Math.min(11,2+m.round), spots=[];let guard=0;
@@ -1680,7 +1702,7 @@ function luFresh(m){   // v5: a board with lots of moves on it (at least 10) and
 const LU_MIN_MOVES=6;
 function setupLineup(m,now){m.hintMove=null;m.level=1;m.levelSigned=0;m.goldP=0;m.levelUpAt=0;m.grid=luFresh(m);m.sel=null;m.moves=luAllMoves(m.grid);m.signed=0;m.phase="idle";m.chain=0;m.last=now;m.nope=null;m.hint=0;m.lastMove=now;}
 function luCell(at){const c=Math.floor((at.x-LU_X)/LU_CELL),r=Math.floor((at.y-LU_Y)/LU_CELL);return c>=0&&c<LU_COLS&&r>=0&&r<LU_ROWS?{r,c}:null;}
-function luTarget(m){return 60+40*m.level+20*m.level*m.level;}   // v5: 120, 200, 320, 480 ... (groups and cascades sign lots at once)
+function luTarget(m){return Math.round((60+40*m.level+20*m.level*m.level)*DF().hard);}   // v5: 120, 200, 320, 480 ... (groups and cascades sign lots at once)
 function luResolve(m,now){
   const runs=luRuns(m.grid);
   if(!runs.length){
@@ -1915,7 +1937,7 @@ function dailyPlan(day){
   for(let i=pool.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
   return {day,wave:Math.floor(r()*3),minis:pool.slice(0,2)};
 }
-function feePay(v,now){return game.doubleUntil>now?v*2:v;}
+function feePay(v,now){return Math.round((game.doubleUntil>now?v*2:v)*DF().pay);}
 function checkWaveDone(){if(mode==="rush"&&game.hits>=waveGoals[wave])waveComplete();}
 function knockOut(p,now,label){
   if(!crowd.includes(p))return;
@@ -1985,6 +2007,7 @@ function lbMerge(rows,removed){
     let row=agencyData.scores.find(item=>item.name.toLowerCase()===key);
     if(!row){row={name:String(r.name)};agencyData.scores.push(row);}
     const s=r.level>0?{level:r.level,fees:r.fees}:null;
+    if(r.total!==undefined){row.total=Number(r.total)||0;row.games=Number(r.games)||0;}   // v1.3 server: totals across every game
     if(s&&(!row.score||compareScores(s,row.score)<0))row.score=s;
     if(!row.score||(s&&compareScores(s,row.score)<=0))delete row.pending;   // the shared list has it - nothing left to send
   }
@@ -2028,7 +2051,7 @@ function saveAgencyScore(level=highestLevel){
     lbPush(activeAgency);
   }
 }
-const GAME_VER="2026-12-09c";   // 9 Dec: bump with every upload AND put the same text in boperty/version.txt
+const GAME_VER="2026-12-09e";   // 9 Dec: bump with every upload AND put the same text in boperty/version.txt
 let verAt=0;
 async function checkNewVersion(){   // a phone left on an old copy reloads itself at the leaderboard
   if(Date.now()-verAt<60000)return;verAt=Date.now();
@@ -2050,19 +2073,21 @@ function showLobby(focus=false){
   lbCall({action:"list"});
 }
 function renderRanks(){
+  showRoles();
   if(lobbyTab==="daily"){renderDailyRanks();return;}
-  const sorted=[...agencyData.scores].sort((a,b)=>
-    compareScores(a.score??{},b.score??{})||a.name.localeCompare(b.name));
+  const tot=r=>r.total??(r.score?r.score.fees:0);   // 9 Dec: ranked by fees earned across every game
+  const sorted=[...agencyData.scores].sort((a,b)=>tot(b)-tot(a)||compareScores(a.score??{},b.score??{})||a.name.localeCompare(b.name));
   let rank=0, lastScore;
   $("agencyRanks").replaceChildren(...sorted.map((row,index)=>{
     const li=document.createElement("li"),button=document.createElement("button");
     button.type="button";
     const place=document.createElement("span"),name=document.createElement("span"),result=document.createElement("small");
-    if(row.score&&(!lastScore||compareScores(row.score,lastScore)!==0))rank=index+1;
-    place.textContent=row.score?"#"+rank:"—";
-    lastScore=row.score;
+    if(tot(row)>0&&tot(row)!==lastScore)rank=index+1;
+    place.textContent=tot(row)>0?"#"+rank:"—";
+    lastScore=tot(row);
     name.textContent=row.name;
-    result.textContent=row.score?"Level "+row.score.level+" · $"+row.score.fees.toLocaleString("en-AU"):"Unranked";
+    const gm=row.games??(row.score?1:0);
+    result.textContent=tot(row)>0?"$"+tot(row).toLocaleString("en-AU")+" · "+gm+" game"+(gm===1?"":"s"):"No games yet";
     button.append(place,name,result);
     button.onclick=()=>start(row);
     li.append(button);
@@ -2071,7 +2096,7 @@ function renderRanks(){
 }
 let lobbyTab="full";
 function setTab(t){lobbyTab=t;$("tabFull").setAttribute("aria-pressed",String(t==="full"));$("tabDaily").setAttribute("aria-pressed",String(t==="daily"));
-  $("lobbyHelp").textContent=t==="full"?"Tap an agency to play. Highest level cleared wins, with fees breaking ties. Scores are shared on every device.":"Tap an agency to play today’s challenge. "+dailyBlurb()+" Most fees wins. A new challenge starts at midnight (Brisbane time).";
+  $("lobbyHelp").textContent=t==="full"?"Tap an agency to play. Most fees earned across all its games wins. Scores are shared on every device.":"Tap an agency to play today’s challenge. "+dailyBlurb()+" Most fees wins. A new challenge starts at midnight (Brisbane time).";
   $("guestPlay").textContent=t==="full"?"Play as guest (score not saved)":"Play today’s challenge as guest (score not saved)";renderRanks();}
 $("tabFull").onclick=()=>setTab("full");$("tabDaily").onclick=()=>setTab("daily");
 function dailyMerge(day,rows){
@@ -2114,8 +2139,21 @@ $("agencyForm").onsubmit=event=>{
   start(row,lobbyTab==="daily");
 };
 $("guestPlay").onclick=()=>start(null,lobbyTab==="daily");
+function lbGame(row,fees,id,tries=0){   // one finished game -> the agency's total (the server counts each id once)
+  if(!row||!id)return;
+  if(!tries){if(row.lastRun===id)return;row.lastRun=id;row.total=(row.total??(row.score?row.score.fees:0))+Math.round(fees);row.games=(row.games??(row.score?1:0))+1;saveAgencies();}
+  lbCall({action:"game",name:row.name,fees:Math.max(0,Math.round(fees)),id,diff:String(runDiff)}).then(out=>{
+    if((!out||out.slow)&&tries<3)setTimeout(()=>lbGame(row,fees,id,tries+1),out?21000:8000);
+  });
+}
+function showRoles(){
+  for(const b of document.querySelectorAll("#roleRow button"))b.setAttribute("aria-pressed",String(Number(b.dataset.d)===diffIdx));
+  $("roleRow").hidden=lobbyTab==="daily";
+}
+for(const b of document.querySelectorAll("#roleRow button"))b.onclick=()=>{diffIdx=Number(b.dataset.d);try{localStorage.setItem("bopDiff",String(diffIdx));}catch{}showRoles();};
 function start(agency,daily=false){
   unlockAudio();
+  setRunDiff(daily?0:diffIdx);runId=Math.random().toString(36).slice(2,10)+Date.now().toString(36);
   activeAgency=agency;
   highestLevel=0;runStats=newRun();dailyRng=null;
   dailyRun=daily?dailyPlan(brisDay()):null;
@@ -2129,7 +2167,7 @@ function start(agency,daily=false){
     return;
   }
   mode="interlude";tools(null);$("hud").textContent=waveNames[0];$("note").textContent="";   // a Start button first, so a sideways phone can go full screen before play
-  overlay("Friday rush",waveGoals[0]+" bops to clear reception. Bop the tenants before they reach the desk.","Start shift",startWave);
+  overlay("Friday rush",waveGoals[0]+" bops to clear reception. Bop the tenants before they reach the desk."+(runDiff?" Playing as "+DF().name+" - harder, and every fee pays ×"+DF().pay+".":""),"Start shift",startWave);
 }
 function dailyBlurb(){const d=dailyRun||dailyPlan(brisDay());return "Three levels, the same for everyone today: "+waveNames[d.wave]+(BOSSES[d.wave]?" (with the "+BOSSES[d.wave].short.toLowerCase()+" boss)":"")+", then "+MINI_INFO[d.minis[0]].title+" and "+MINI_INFO[d.minis[1]].title+".";}
 function startWave(){
@@ -2164,10 +2202,10 @@ function inspectionReady(){
   mode="brief";crowd=[];effects=[];seen=new Set();tools(null);$("report").hidden=true;
   $("hud").textContent="Exit inspection · "+scenario.name;
   $("note").textContent="The timer starts when you open the door.";
-  overlay(scenario.name+" inspection","Find "+inspectionGoal()+" of 15 problems in 60 seconds: anything broken, dirty or left behind. Every photo adds to the bond claim and buys you 2 more seconds.","Open the door",startInspection);
+  overlay(scenario.name+" inspection","Find "+inspectionGoal()+" of 15 problems in "+Math.round(60*DF().time)+" seconds: anything broken, dirty or left behind. Every photo adds to the bond claim and buys you 2 more seconds.","Open the door",startInspection);
 }
 function startInspection(){
-  mode="inspect";seen=new Set();effects=[];game.end=performance.now()+60000;game.cameraAt=-Infinity;game.lastFind=performance.now();game.bond=0;game.excuse=null;game.hintIdx=-1;
+  mode="inspect";seen=new Set();effects=[];game.end=performance.now()+Math.round(60000*DF().time);game.cameraAt=-Infinity;game.lastFind=performance.now();game.bond=0;game.excuse=null;game.hintIdx=-1;
   $("report").hidden=true;hide();
   $("note").textContent=inspectionGoal()+" good photos clear this room. Clean shots don’t cost time.";
 }
@@ -2198,7 +2236,7 @@ function inspectionReport(){
     $("note").textContent="";
     const jokes=inspectionJokes[roomIndex];
     const joke=jokes[inspectionWins[roomIndex]++%jokes.length];
-    const fee=round5(game.bond*.35);game.cash+=fee;
+    const fee=Math.round(round5(game.bond*.35)*DF().pay);game.cash+=fee;
     overlay(joke,"Bond claim lodged: $"+game.bond+". Your fee: $"+fee+". It’s WineTime! 🍷",nextRush,nextRoom);
     sound("victory");
     return;
@@ -2217,7 +2255,7 @@ function inspectionReport(){
 }
 function reveal(){
   const now=performance.now();
-  mode="reveal";game.entered=now;game.used=new Set();game.maxHp=bossOf().hp;game.hp=game.maxHp;game.health=BOSS_DESK;game.attackAt=0;game.impact=-Infinity;game.stunUntil=0;game.bossHitAt=-Infinity;game.windup=false;game.blocks=0;game.phase2=false;game.pile=0;
+  mode="reveal";game.entered=now;game.used=new Set();game.maxHp=Math.round(bossOf().hp*DF().hard);game.hp=game.maxHp;game.health=BOSS_DESK;game.attackAt=0;game.impact=-Infinity;game.stunUntil=0;game.bossHitAt=-Infinity;game.windup=false;game.blocks=0;game.phase2=false;game.pile=0;
   crowd=snackSpots.map((_,i)=>puppet(game.issued+i,"line",i===1));
   game.introChomp=-1;
   hide();$("note").textContent=bossOf().note;
@@ -2227,9 +2265,10 @@ function finish(){
   mode="win";tools(null);crowd=[];papers=[];throws=[];returns=[];
   const daily=!!dailyRun;
   if(daily)saveDailyScore();else saveAgencyScore();
+  if(!daily&&activeAgency)lbGame(activeAgency,game.cash,runId);   // 9 Dec: every game adds to the agency total
   $("note").textContent=daily?"That’s today’s challenge done. A new one starts at midnight.":"A whole lot of bopping. It’s knock-off time.";
   const c=reportCard();
-  const result=(daily?"Today’s challenge: ":"")+c.cleared+" of "+c.total+" levels cleared. ";
+  const result=(daily?"Today’s challenge: ":runDiff?DF().name+": ":"")+c.cleared+" of "+c.total+" levels cleared. ";
   const ag=activeAgency;   // 9 Dec: Play again straight away, as the same agency
   overlay((daily?"Today’s report card: ":"Friday report card: ")+c.grade,result+"You earned $"+game.cash.toLocaleString("en-AU")+" in management fees. "+c.line,"Play again",()=>{start(activeAgency||ag,daily);});   // activeAgency: a guest who saved under a name carries on as that agency
   showShare(c,()=>{dailyRun=null;dailyRng=null;showLobby(true);if(daily)setTab("daily");});
@@ -2252,7 +2291,7 @@ function guestSaveBox(daily){   // a guest can still put this game on the board 
     if(!row){row={name,pending:true};agencyData.scores.push(row);saveAgencies();}
     activeAgency=row;   // Play again now carries on as this agency
     const before=row.score?{...row.score}:null;
-    if(daily)saveDailyScore();else saveAgencyScore();
+    if(daily)saveDailyScore();else{saveAgencyScore();lbGame(row,game.cash,runId);}
     box.className="done";
     box.replaceChildren(document.createTextNode(daily?"Saved to today’s board as "+row.name+". Play again keeps playing as "+row.name+".":
       (before&&compareScores({level:highestLevel,fees:game.cash},before)>=0?row.name+" already has a better score (Level "+before.level+"), so that one stays.":"Saved as "+row.name+".")+" Play again keeps playing as "+row.name+"."));
@@ -2305,7 +2344,7 @@ function shareImage(card){   // 1080 x 1080, Viva logo top and bottom, for socia
   c.fillStyle="#0E1E28";c.font="900 30px system-ui";c.fillText("AWARDS",96,715);
   card.awards.forEach((a,i)=>{const y=770+i*78;c.fillStyle="#f1c40f";c.beginPath();c.arc(124,y-10,24,0,7);c.fill();c.fillStyle="#fff";c.font="900 26px system-ui";c.textAlign="center";c.fillText("★",124,y-1);
     c.textAlign="left";c.fillStyle="#0E1E28";c.font="900 32px system-ui";c.fillText(a.title,164,y-14);c.fillStyle="#5b6b73";c.font="600 26px system-ui";c.fillText(a.detail,164,y+20);});
-  c.fillStyle="#14abc4";c.fillRect(50,975,980,55);c.fillStyle="#fff";c.font="900 32px system-ui";c.textAlign="center";c.fillText("Play at vivaplumbing.com/boperty",540,1013);
+  c.fillStyle="#14abc4";c.fillRect(50,975,980,55);c.fillStyle="#fff";c.font="900 32px system-ui";c.textAlign="center";c.fillText("Play at game.vivaplumbing.com",540,1013);
   return cv;
 }
 function showShare(card,toBoard){
@@ -2317,7 +2356,7 @@ function showShare(card,toBoard){
   if(navigator.share&&navigator.canShare){
     const b=document.createElement("button");b.type="button";b.textContent="Share your score";
     b.onclick=()=>cv.toBlob(async blob=>{try{const f=new File([blob],"Boperty-report-card.png",{type:"image/png"});
-      if(navigator.canShare({files:[f]}))await navigator.share({files:[f],text:msg+" https://www.vivaplumbing.com/boperty"});else await navigator.share({text:msg,url:"https://www.vivaplumbing.com/boperty"});}catch{}},"image/png");
+      if(navigator.canShare({files:[f]}))await navigator.share({files:[f],text:msg+" https://game.vivaplumbing.com"});else await navigator.share({text:msg,url:"https://game.vivaplumbing.com"});}catch{}},"image/png");
     row.append(b);
   }
   row.append(save);
@@ -2365,7 +2404,7 @@ function damage(points,now,message){
     game.phase2=true;game.phaseAt=now;papers=[];game.blocks=0;game.next=Math.max(game.next,now+1400);
     bubbleEffect(490,230,bossOf().phase.banner,now);$("note").textContent=bossOf().phase.note;sound("thunder");
   }
-  if(!game.hp){stat("bosses");mode="bossDown";game.clearedAt=now;game.cash+=300;papers=[];throws=[];returns=[];tools(null);$("note").textContent=bossOf().exit;sound("scream");setTimeout(()=>{sound("stomp");sound("victory");},650);}
+  if(!game.hp){stat("bosses");mode="bossDown";game.clearedAt=now;game.cash+=Math.round(300*DF().pay);papers=[];throws=[];returns=[];tools(null);$("note").textContent=bossOf().exit;sound("scream");setTimeout(()=>{sound("stomp");sound("victory");},650);}
 }
 function boost(index,now=performance.now()){
   if(!["rush","boss"].includes(mode)||game.used.has(index))return;
@@ -2401,7 +2440,7 @@ function step(now){
           delete p.pickup;
           return true;
         }
-        const bb=Math.max(5,round5(bopPay()/2));game.tumbles.push({p,q:p.pickup,at:now});game.cash+=bb;
+        const bb=Math.round(Math.max(5,round5(bopPay()/2))*DF().pay);game.tumbles.push({p,q:p.pickup,at:now});game.cash+=bb;
         bubbleEffect(p.pickup.x,p.pickup.y,"BOING! +$"+bb,now);sound("bop");return false;
       });
     }
