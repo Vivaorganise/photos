@@ -37,6 +37,8 @@ footer{justify-content:center;background:#0E1E28}
   .card{padding:7px 12px}
 }
 .cover .card{max-height:100%;overflow:auto}
+.card.endCard{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 10px}.card.endCard h2,.card.endCard p{flex-basis:100%}.card.endCard p{margin:2px 0}
+.card.endCard #go{order:1;background:#14abc4;font-weight:800;font-size:clamp(15px,3.6vw,20px);padding:9px 24px}.card.endCard #toLobby{order:2;background:#fff;color:#0E1E28;border:2px solid #0E1E28;font-weight:800;padding:7px 14px}.card.endCard #cardExtra{order:3;flex-basis:100%}
 .cover.inspection-win{background:#0E1E28a6}
 .inspection-win .card{
   width:min(570px,94%);padding:clamp(14px,4vw,38px) clamp(10px,4vw,36px);
@@ -73,7 +75,7 @@ footer{justify-content:center;background:#0E1E28}
 <button id="guestPlay">Play as guest</button>
 </section>
 <section class="stage" id="stage" hidden><div class="playfield"><canvas id="field" width="960" height="560" aria-label="Boperty Manager game"></canvas>
-<div class="cover" id="cover"><div class="card"><h2 id="title">Here come the needy tenants!</h2><p id="instructions">Bop them away so you can get on with your day.</p><div id="cardExtra" hidden></div><button id="go">Start shift</button></div></div></div></section>
+<div class="cover" id="cover"><div class="card"><h2 id="title">Here come the needy tenants!</h2><p id="instructions">Bop them away so you can get on with your day.</p><div id="cardExtra" hidden></div><button id="go">Start shift</button><button id="toLobby" type="button" hidden>Leaderboard</button></div></div></div></section>
 <footer id="tools" hidden><button id="key1"></button><button id="key2"></button><button id="key3"></button></footer>
 <p class="note" id="note" role="status"></p></main>
 <script>
@@ -1950,7 +1952,9 @@ function overlay(title,copy,button,next){
   $("cover").classList.toggle("inspection-win",mode==="inspectionWin");
   const ex=$("cardExtra");if(ex){ex.hidden=true;ex.replaceChildren();}
   action=next;$("title").textContent=title;$("instructions").textContent=copy;
-  $("go").textContent=button;$("cover").hidden=false;$("go").focus();
+  $("go").textContent=button;$("cover").hidden=false;
+  const cd=$("cover").querySelector(".card");cd.classList.remove("endCard");cd.scrollTop=0;$("toLobby").hidden=true;   // 9 Dec: end card extras off
+  $("go").focus({preventScroll:true});
 }
 function hide(){$("cover").hidden=true;}
 const agencyKey="boperty-agencies-v1";
@@ -2218,7 +2222,11 @@ function finish(){
   $("note").textContent=daily?"That’s today’s challenge done. A new one starts at midnight.":"A whole lot of bopping. It’s knock-off time.";
   const c=reportCard();
   const result=(daily?"Today’s challenge: ":"")+c.cleared+" of "+c.total+" levels cleared. ";
-  overlay((daily?"Today’s report card: ":"Friday report card: ")+c.grade,result+"You earned $"+game.cash.toLocaleString("en-AU")+" in management fees. "+c.line,"Agency leaderboard",()=>{dailyRun=null;dailyRng=null;showLobby(true);if(daily)setTab("daily");});
+  overlay((daily?"Today’s report card: ":"Friday report card: ")+c.grade,result+"You earned $"+game.cash.toLocaleString("en-AU")+" in management fees. "+c.line,"Play again",()=>{const ag=activeAgency;start(ag,daily);});
+  // 9 Dec (Richie: "no button to press play again"): on an upright phone the report image pushed the only button out of sight.
+  // Play again (same agency, straight in) and Leaderboard now sit right under the score, above the report image.
+  $("cover").querySelector(".card").classList.add("endCard");
+  const lb=$("toLobby");lb.hidden=false;lb.onclick=()=>{dailyRun=null;dailyRng=null;showLobby(true);if(daily)setTab("daily");};
   showShare(c);
 }
 const AWARDS=[   // [stat, needs, title, detail]
