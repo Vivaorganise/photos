@@ -37,6 +37,8 @@ footer{justify-content:center;background:#0E1E28}
   .card{padding:7px 12px}
 }
 .cover .card{max-height:100%;overflow:auto}
+#guestSave{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:4px 0 6px}#guestSave b{flex-basis:100%;font-size:14px}#guestSave input{flex:1 1 150px;max-width:230px;min-height:36px;padding:4px 10px;border:2px solid #0E1E28;border-radius:9px;font:inherit;font-size:15px}#guestSave button{min-height:36px;background:#14abc4;font-weight:800}#guestSave small{flex-basis:100%;font-size:13px}#guestSave.done{color:#0B6E91;font-weight:800}
+#go.big{background:#14abc4;font-size:clamp(16px,3.8vw,20px);font-weight:800;padding:8px 30px;margin:2px 0}
 .cover.inspection-win{background:#0E1E28a6}
 .inspection-win .card{
   width:min(570px,94%);padding:clamp(14px,4vw,38px) clamp(10px,4vw,36px);
@@ -70,7 +72,7 @@ footer{justify-content:center;background:#0E1E28}
 <input id="agencyName" aria-label="Agency name" placeholder="Agency name" required maxlength="48" autocomplete="off">
 <button type="submit">Add agency &amp; play</button>
 </form>
-<button id="guestPlay">Play as guest</button>
+<button id="guestPlay">Play as guest (score not saved)</button>
 </section>
 <section class="stage" id="stage" hidden><div class="playfield"><canvas id="field" width="960" height="560" aria-label="Boperty Manager game"></canvas>
 <div class="cover" id="cover"><div class="card"><h2 id="title">Here come the needy tenants!</h2><p id="instructions">Bop them away so you can get on with your day.</p><div id="cardExtra" hidden></div><button id="go">Start shift</button></div></div></div></section>
@@ -1949,7 +1951,7 @@ function tools(names){
 function overlay(title,copy,button,next){
   $("cover").classList.toggle("inspection-win",mode==="inspectionWin");
   const ex=$("cardExtra");if(ex){ex.hidden=true;ex.replaceChildren();}
-  $("shareRow")?.remove();
+  $("shareRow")?.remove();$("go").classList.remove("big");
   action=next;$("title").textContent=title;$("instructions").textContent=copy;
   $("go").textContent=button;$("cover").hidden=false;$("go").focus();
 }
@@ -2026,8 +2028,17 @@ function saveAgencyScore(level=highestLevel){
     lbPush(activeAgency);
   }
 }
+const GAME_VER="2026-12-09c";   // 9 Dec: bump with every upload AND put the same text in boperty/version.txt
+let verAt=0;
+async function checkNewVersion(){   // a phone left on an old copy reloads itself at the leaderboard
+  if(Date.now()-verAt<60000)return;verAt=Date.now();
+  try{const v=(await (await fetch(new URL("version.txt",location.href)+"?t="+Date.now(),{cache:"no-store"})).text()).trim();
+    if(/^[\w.-]{4,40}$/.test(v)&&v!==GAME_VER&&mode==="intro"){let k;try{k=sessionStorage.getItem("bopReloadedFor");}catch{}
+      if(k!==v){try{sessionStorage.setItem("bopReloadedFor",v);}catch{}location.reload();}}}catch{}   // once per version, so a stale cache can't loop
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&mode==="intro")checkNewVersion();});
 function showLobby(focus=false){
-  mode="intro";
+  mode="intro";checkNewVersion();
   $("stage").hidden=true;
   $("agencyLobby").hidden=false;
   $("report").hidden=true;
@@ -2061,7 +2072,7 @@ function renderRanks(){
 let lobbyTab="full";
 function setTab(t){lobbyTab=t;$("tabFull").setAttribute("aria-pressed",String(t==="full"));$("tabDaily").setAttribute("aria-pressed",String(t==="daily"));
   $("lobbyHelp").textContent=t==="full"?"Tap an agency to play. Highest level cleared wins, with fees breaking ties. Scores are shared on every device.":"Tap an agency to play today’s challenge. "+dailyBlurb()+" Most fees wins. A new challenge starts at midnight (Brisbane time).";
-  $("guestPlay").textContent=t==="full"?"Play as guest":"Play today’s challenge as guest";renderRanks();}
+  $("guestPlay").textContent=t==="full"?"Play as guest (score not saved)":"Play today’s challenge as guest (score not saved)";renderRanks();}
 $("tabFull").onclick=()=>setTab("full");$("tabDaily").onclick=()=>setTab("daily");
 function dailyMerge(day,rows){
   if(!agencyData.daily||agencyData.daily.day!==day)agencyData.daily={day,scores:{},names:{}};
@@ -2220,8 +2231,33 @@ function finish(){
   const c=reportCard();
   const result=(daily?"Today’s challenge: ":"")+c.cleared+" of "+c.total+" levels cleared. ";
   const ag=activeAgency;   // 9 Dec: Play again straight away, as the same agency
-  overlay((daily?"Today’s report card: ":"Friday report card: ")+c.grade,result+"You earned $"+game.cash.toLocaleString("en-AU")+" in management fees. "+c.line,"Play again",()=>{start(ag,daily);});
+  overlay((daily?"Today’s report card: ":"Friday report card: ")+c.grade,result+"You earned $"+game.cash.toLocaleString("en-AU")+" in management fees. "+c.line,"Play again",()=>{start(activeAgency||ag,daily);});   // activeAgency: a guest who saved under a name carries on as that agency
   showShare(c,()=>{dailyRun=null;dailyRng=null;showLobby(true);if(daily)setTab("daily");});
+  $("go").classList.add("big");
+  if(!activeAgency&&(daily||highestLevel>0))guestSaveBox(daily);   // 9 Dec (Richie: "the game is not saving scores") - guest games never saved
+}
+function guestSaveBox(daily){   // a guest can still put this game on the board under an agency name
+  const box=document.createElement("form");box.id="guestSave";
+  const t=document.createElement("b");t.textContent="Played as a guest, so this score isn’t on the leaderboard yet. Add it under your agency:";
+  const inp=document.createElement("input");inp.maxLength=48;inp.placeholder="Agency name";inp.autocomplete="organization";
+  const b=document.createElement("button");b.type="submit";b.textContent="Save score";
+  const msg=document.createElement("small");
+  box.append(t,inp,b,msg);
+  box.onsubmit=async e=>{
+    e.preventDefault();const name=cleanAgency(inp.value);if(!name){inp.focus();return;}
+    b.disabled=true;msg.textContent="Saving…";
+    const out=await lbCall({action:"add",name});
+    if(out&&out.ok===false){msg.textContent=out.error||"That didn’t save - try again.";b.disabled=false;return;}
+    let row=agencyData.scores.find(x=>x.name.toLowerCase()===name.toLowerCase());
+    if(!row){row={name,pending:true};agencyData.scores.push(row);saveAgencies();}
+    activeAgency=row;   // Play again now carries on as this agency
+    const before=row.score?{...row.score}:null;
+    if(daily)saveDailyScore();else saveAgencyScore();
+    box.className="done";
+    box.replaceChildren(document.createTextNode(daily?"Saved to today’s board as "+row.name+". Play again keeps playing as "+row.name+".":
+      (before&&compareScores({level:highestLevel,fees:game.cash},before)>=0?row.name+" already has a better score (Level "+before.level+"), so that one stays.":"Saved as "+row.name+".")+" Play again keeps playing as "+row.name+"."));
+  };
+  $("cardExtra").replaceChildren(box);$("cardExtra").hidden=false;
 }
 const AWARDS=[   // [stat, needs, title, detail]
   ["angry",3,"Anger Management Award",n=>"Bopped "+n+" red-eyed tenants"],
